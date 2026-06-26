@@ -243,10 +243,7 @@ Example override file:
 
 ```json
 {
-  "ocm": "v0.16.1",
-  "app_addon": "v0.16.0",
-  "policy_addon": "v0.16.0",
-  "multicluster_controlplane": "v0.7.0"
+  "ocm": "v0.16.1"
 }
 ```
 

@@ -6,9 +6,13 @@ type AddonChart struct {
 	Namespace    string
 	CRDChartName string
 	CRDs         []string
+	Version      string
 }
 
 const (
+	url      = "https://open-cluster-management.io/helm-charts"
+	repoName = "ocm"
+
 	ArgocdAddonName          = "argocd"
 	DeprecatedArgocdAgent    = "argocd-agent"
 	ArgocdAgentAddonName     = "argocd-agent-addon"

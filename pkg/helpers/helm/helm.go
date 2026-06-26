@@ -187,12 +187,13 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 }
 
 // InstallChart installs the chart
-func (h *Helm) InstallChart(ctx context.Context, clusteradmCmd, chart, repo string) error {
+func (h *Helm) InstallChart(ctx context.Context, clusteradmCmd, chart, repo, version string) error {
 	actionConfig := new(action.Configuration)
 	if err := actionConfig.Init(h.restClientGetterOrDefault(), h.settings.Namespace(), os.Getenv("HELM_DRIVER"), debug); err != nil {
 		log.Fatal(err)
 	}
 	client := action.NewInstall(actionConfig)
+	client.Version = version
 	client.CreateNamespace = h.createNamespace
 	if h.clusteradmFlags.DryRun {
 		client.DryRun = true

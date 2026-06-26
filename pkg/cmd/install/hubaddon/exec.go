@@ -29,11 +29,6 @@ import (
 	"open-cluster-management.io/clusteradm/pkg/version"
 )
 
-const (
-	url      = "https://open-cluster-management.io/helm-charts"
-	repoName = "ocm"
-)
-
 func (o *Options) complete(_ *cobra.Command, _ []string) (err error) {
 	klog.V(1).InfoS("addon options:", "dry-run", o.ClusteradmFlags.DryRun, "names", o.names, "output-file", o.outputFile)
 	return nil
@@ -165,6 +160,10 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 		}
 	}
 
+	if addonChartToInstall.Version == "" {
+		addonChartToInstall.Version = o.chartVersion
+	}
+
 	if addonChartToInstall.Namespace == "" {
 		addonChartToInstall.Namespace = o.values.Namespace
 	}
@@ -182,7 +181,7 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 		}
 	}
 
-	return o.Helm.InstallChart(ctx, "hubaddon", addonChartToInstall.ChartName, repoName)
+	return o.Helm.InstallChart(ctx, "hubaddon", addonChartToInstall.ChartName, repoName, addonChartToInstall.Version)
 }
 
 func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) error {
@@ -196,7 +195,7 @@ func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) er
 	}
 	switch status {
 	case "":
-		err = o.Helm.InstallChart(ctx, "hubaddon", addonChart.CRDChartName, repoName)
+		err = o.Helm.InstallChart(ctx, "hubaddon", addonChart.CRDChartName, repoName, addonChart.Version)
 	case release.StatusDeployed:
 		// Already installed, reuse it.
 	default:

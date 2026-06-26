@@ -17,6 +17,7 @@ type Options struct {
 	//The file to output the resources will be sent to the file.
 	outputFile    string
 	values        scenario.Values
+	chartVersion  string
 	bundleVersion string
 	// Path to a file containing version bundle configuration
 	versionBundleFile string

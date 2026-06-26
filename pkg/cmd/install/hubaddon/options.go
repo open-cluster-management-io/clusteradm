@@ -10,15 +10,15 @@ import (
 )
 
 type Options struct {
-	//ClusteradmFlags: The generic options from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic options from the clusteradm cli-runtime
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
-	//A list of comma separated addon names
+	// A list of comma separated addon names
 	names []string
 	//The file to output the resources will be sent to the file.
-	outputFile    string
-	values        scenario.Values
-	chartVersion  string
-	bundleVersion string
+	outputFile string
+	values     scenario.Values
+	// The chart version to use when deploying the hub add-on(s)
+	chartVersion string
 	// Path to a file containing version bundle configuration
 	versionBundleFile string
 

@@ -387,7 +387,7 @@ spec:
                                 1) Balance: balance the decisions among the clusters.
                                 2) Steady: ensure the existing decision is stabilized.
                                 3) ResourceAllocatableCPU & ResourceAllocatableMemory: sort clusters based on the allocatable.
-                                4) Spread: spread the workload evenly to topologies.
+                                4) Spread: not implemented yet; the scheduler rejects it. See enhancement 70 (spread policy).
                               type: string
                             type:
                               default: BuiltIn
@@ -545,7 +545,7 @@ spec:
                     tolerationSeconds:
                       description: |-
                         TolerationSeconds represents the period of time the toleration (which must be of effect
-                        NoSelect/PreferNoSelect, otherwise this field is ignored) tolerates the taint.
+                        NoSelect/NoSelectIfNew, otherwise this field is ignored) tolerates the taint.
                         The default value is nil, which indicates it tolerates the taint forever.
                         The start time of counting the TolerationSeconds should be the TimeAdded in Taint, not the cluster
                         scheduled time or TolerationSeconds added time.

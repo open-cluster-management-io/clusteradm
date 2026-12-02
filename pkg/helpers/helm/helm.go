@@ -176,7 +176,7 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 }
 
 // InstallChart installs the chart
-func (h *Helm) InstallChart(ctx context.Context, name, repo, chart string) error {
+func (h *Helm) InstallChart(ctx context.Context, chart, repo string) error {
 	actionConfig := new(action.Configuration)
 	if err := actionConfig.Init(h.restClientGetterOrDefault(), h.settings.Namespace(), os.Getenv("HELM_DRIVER"), debug); err != nil {
 		log.Fatal(err)
@@ -191,7 +191,7 @@ func (h *Helm) InstallChart(ctx context.Context, name, repo, chart string) error
 	if client.Version == "" && client.Devel {
 		client.Version = ">0.0.0-0"
 	}
-	client.ReleaseName = name
+	client.ReleaseName = chart
 	cp, err := client.LocateChart(fmt.Sprintf("%s/%s", repo, chart), h.settings)
 	if err != nil {
 		return fmt.Errorf("failed to locate Helm chart: %w", err)

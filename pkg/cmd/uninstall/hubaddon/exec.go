@@ -115,12 +115,8 @@ func (o *Options) runWithHelmClient(addon string) error {
 	addonChart, ok := clusteradmhubaddoninstall.AddonCharts[addon]
 	if !ok {
 		addonChart = clusteradmhubaddoninstall.AddonChart{
-			ReleaseName: addon,
+			ChartName: addon,
 		}
-	}
-
-	if addonChart.ReleaseName == "" {
-		addonChart.ReleaseName = addonChart.ChartName
 	}
 
 	if addonChart.Namespace == "" {
@@ -128,7 +124,7 @@ func (o *Options) runWithHelmClient(addon string) error {
 	}
 
 	o.Helm.WithNamespace(addonChart.Namespace)
-	return o.Helm.UninstallRelease(addonChart.ReleaseName)
+	return o.Helm.UninstallRelease(addonChart.ChartName)
 }
 
 func (o *Options) checkExistingAddon(ctx context.Context, name string) error {

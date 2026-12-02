@@ -39,12 +39,10 @@ const (
 )
 
 type AddonChart struct {
-	ChartName      string
-	ReleaseName    string
-	Namespace      string
-	CRDChartName   string
-	CRDReleaseName string
-	CRDs           []string
+	ChartName    string
+	Namespace    string
+	CRDChartName string
+	CRDs         []string
 }
 
 var AddonCharts = map[string]AddonChart{
@@ -191,17 +189,8 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 	addonChartToInstall, ok := AddonCharts[addon]
 	if !ok {
 		addonChartToInstall = AddonChart{
-			ChartName:   addon,
-			ReleaseName: addon,
+			ChartName: addon,
 		}
-	}
-
-	if addonChartToInstall.ReleaseName == "" {
-		addonChartToInstall.ReleaseName = addonChartToInstall.ChartName
-	}
-
-	if addonChartToInstall.CRDReleaseName == "" {
-		addonChartToInstall.CRDReleaseName = addonChartToInstall.CRDChartName
 	}
 
 	if addonChartToInstall.Namespace == "" {
@@ -215,13 +204,13 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 		return err
 	}
 
-	if addonChartToInstall.CRDReleaseName != "" {
+	if addonChartToInstall.CRDChartName != "" {
 		if err := o.installCRDChart(ctx, addonChartToInstall); err != nil {
 			return err
 		}
 	}
 
-	return o.Helm.InstallChart(ctx, addonChartToInstall.ReleaseName, repoName, addonChartToInstall.ChartName)
+	return o.Helm.InstallChart(ctx, addonChartToInstall.ChartName, repoName)
 }
 
 func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) error {
@@ -229,19 +218,19 @@ func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) er
 	// for CRDs in a chart's crds/ folder before creating resources that use them.
 	// Chart repos without the CRDs chart fall back to the addon chart's own crds/.
 	// Uninstall keeps the CRDs release, so skip the install when it is already deployed.
-	status, err := o.Helm.ReleaseStatus(addonChart.CRDReleaseName)
+	status, err := o.Helm.ReleaseStatus(addonChart.CRDChartName)
 	if err != nil {
 		return err
 	}
 	switch status {
 	case "":
-		err = o.Helm.InstallChart(ctx, addonChart.CRDReleaseName, repoName, addonChart.CRDChartName)
+		err = o.Helm.InstallChart(ctx, addonChart.CRDChartName, repoName)
 	case release.StatusDeployed:
 		// Already installed, reuse it.
 	default:
 		// Helm refuses to install over any existing release history.
-		return fmt.Errorf("release %s in namespace %s is %s, remove it with \"helm uninstall %s -n %s\" and retry",
-			addonChart.CRDReleaseName, addonChart.Namespace, status, addonChart.CRDReleaseName, addonChart.Namespace)
+		return fmt.Errorf("release %s in namespace %s is %s, remove it with \"helm uninstall %[1]s -n %[2]s\" and retry",
+			addonChart.CRDChartName, addonChart.Namespace, status)
 	}
 	switch {
 	case errors.Is(err, repo.ErrNoChartName):

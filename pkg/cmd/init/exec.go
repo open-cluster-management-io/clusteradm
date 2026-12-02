@@ -36,10 +36,9 @@ import (
 )
 
 var (
-	url         = "https://open-cluster-management.io/helm-charts"
-	repoName    = "ocm"
-	chartName   = "multicluster-controlplane"
-	releaseName = "multicluster-controlplane"
+	url       = "https://open-cluster-management.io/helm-charts"
+	repoName  = "ocm"
+	chartName = "multicluster-controlplane"
 )
 
 var validRegistrationDriver = sets.New(operatorv1.CSRAuthType, operatorv1.AwsIrsaAuthType, operatorv1.GRPCAuthType)
@@ -417,7 +416,7 @@ func (o *Options) deploySingletonControlplane(ctx context.Context, kubeClient ku
 		return err
 	}
 
-	err = o.Helm.InstallChart(ctx, releaseName, repoName, chartName)
+	err = o.Helm.InstallChart(ctx, chartName, repoName)
 	if err != nil {
 		return err
 	}

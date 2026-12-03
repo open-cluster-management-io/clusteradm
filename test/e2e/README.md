@@ -75,9 +75,9 @@ Now we will show you how to write tests for clusteradm command.
 
 0.  We are bootstrapping our clusters in `e2e-test.mk`, if you're not using [kind](https://kind.sigs.k8s.io/docs/user/quick-start/) to create clusters, please modify the create/delete commands and the context environment variables.
 
-1.  First, what you need to do is: Call `e2e.ResetEnv()` in `ginkgo.AfterEach` to make sure the environment is reset to initial state after your test code have made changes to the environment,.
+1.  First, what you need to do is: Call `e2e.ResetEnv()` in `AfterEach` to make sure the environment is reset to initial state after your test code have made changes to the environment,.
 
-    And if you just want an empty environment, call `e2e.ClearEnv()` in  `ginkgo.AfterEach` to make sure the applied resources are removed before your test cases start.
+    And if you just want an empty environment, call `e2e.ClearEnv()` in  `AfterEach` to make sure the applied resources are removed before your test cases start.
 
 
     *Actually, we've started the e2e environment for you, which includes 2 clusters(1 hub, 1 managed cluster). Hub is initialized and managed cluster1 is joined&accepted to hub.*

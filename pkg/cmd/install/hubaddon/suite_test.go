@@ -15,8 +15,8 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
@@ -40,12 +40,12 @@ var (
 )
 
 func TestIntegrationInstallAddons(t *testing.T) {
-	gomega.RegisterFailHandler(ginkgo.Fail)
-	ginkgo.RunSpecs(t, "Integration install hub-addon Suite")
+	RegisterFailHandler(Fail)
+	RunSpecs(t, "Integration install hub-addon Suite")
 }
 
-var _ = ginkgo.BeforeSuite(func(ctx ginkgo.SpecContext) {
-	ginkgo.By("bootstrapping test environment")
+var _ = BeforeSuite(func(ctx SpecContext) {
+	By("bootstrapping test environment")
 
 	ocmVendorPath := filepath.Join("..", "..", "..", "..", "vendor", "open-cluster-management.io", "api")
 
@@ -60,11 +60,11 @@ var _ = ginkgo.BeforeSuite(func(ctx ginkgo.SpecContext) {
 	}
 
 	cfg, err := testEnv.Start()
-	gomega.Expect(err).ToNot(gomega.HaveOccurred())
-	gomega.Expect(cfg).ToNot(gomega.BeNil())
+	Expect(err).ToNot(HaveOccurred())
+	Expect(cfg).ToNot(BeNil())
 
 	kubeClient, err = kubernetes.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 
 	// add clusteradm flags
 	f := cmdutil.NewFactory(TestClientGetter{cfg: cfg})
@@ -78,15 +78,15 @@ var _ = ginkgo.BeforeSuite(func(ctx ginkgo.SpecContext) {
 
 	_, err = kubeClient.CoreV1().Namespaces().Create(ctx, ns, metav1.CreateOptions{})
 	if !errors.IsAlreadyExists(err) {
-		gomega.Expect(err).ToNot(gomega.HaveOccurred())
+		Expect(err).ToNot(HaveOccurred())
 	}
 })
 
-var _ = ginkgo.AfterSuite(func() {
-	ginkgo.By("tearing down the test environment")
+var _ = AfterSuite(func() {
+	By("tearing down the test environment")
 
 	err := testEnv.Stop()
-	gomega.Expect(err).ToNot(gomega.HaveOccurred())
+	Expect(err).ToNot(HaveOccurred())
 })
 
 type TestClientGetter struct {

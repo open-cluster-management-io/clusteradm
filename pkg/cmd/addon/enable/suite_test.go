@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/client-go/discovery"
@@ -40,12 +40,12 @@ var addonClient addonv1alpha1client.Interface
 var testFlags *genericclioptionsclusteradm.ClusteradmFlags
 
 func TestIntegrationEnableAddons(t *testing.T) {
-	gomega.RegisterFailHandler(ginkgo.Fail)
-	ginkgo.RunSpecs(t, "Integration Enable Addons Suite")
+	RegisterFailHandler(Fail)
+	RunSpecs(t, "Integration Enable Addons Suite")
 }
 
-var _ = ginkgo.BeforeSuite(func() {
-	ginkgo.By("bootstrapping test environment")
+var _ = BeforeSuite(func() {
+	By("bootstrapping test environment")
 
 	// start a kube-apiserver
 	testEnv = &envtest.Environment{
@@ -57,15 +57,15 @@ var _ = ginkgo.BeforeSuite(func() {
 	}
 
 	cfg, err := testEnv.Start()
-	gomega.Expect(err).ToNot(gomega.HaveOccurred())
-	gomega.Expect(cfg).ToNot(gomega.BeNil())
+	Expect(err).ToNot(HaveOccurred())
+	Expect(cfg).ToNot(BeNil())
 
 	kubeClient, err = kubernetes.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	clusterClient, err = clusterv1client.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	addonClient, err = addonv1alpha1client.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 
 	restConfig = cfg
 
@@ -74,11 +74,11 @@ var _ = ginkgo.BeforeSuite(func() {
 	testFlags = genericclioptionsclusteradm.NewClusteradmFlags(f)
 })
 
-var _ = ginkgo.AfterSuite(func() {
-	ginkgo.By("tearing down the test environment")
+var _ = AfterSuite(func() {
+	By("tearing down the test environment")
 
 	err := testEnv.Stop()
-	gomega.Expect(err).ToNot(gomega.HaveOccurred())
+	Expect(err).ToNot(HaveOccurred())
 })
 
 type TestClientGetter struct {

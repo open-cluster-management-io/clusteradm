@@ -8,14 +8,56 @@ import (
 	"testing"
 
 	"helm.sh/helm/v3/pkg/action"
+	"helm.sh/helm/v3/pkg/cli"
+	"helm.sh/helm/v3/pkg/kube"
 	kubefake "helm.sh/helm/v3/pkg/kube/fake"
 	"helm.sh/helm/v3/pkg/release"
 	"helm.sh/helm/v3/pkg/storage"
 	"helm.sh/helm/v3/pkg/storage/driver"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"k8s.io/client-go/kubernetes/fake"
 )
+
+// Namespaced objects that omit metadata.namespace are created with kube.Client.Namespace.
+// That must be the install namespace, not the namespace reported by the kubeconfig getter.
+func TestInitActionConfigSetsKubeClientNamespace(t *testing.T) {
+	const kubeconfigNamespace = "default"
+	const installNamespace = "open-cluster-management"
+
+	t.Setenv("HELM_DRIVER", "memory")
+
+	kubeconfigNS := kubeconfigNamespace
+	getter := genericclioptions.NewConfigFlags(false)
+	getter.Namespace = &kubeconfigNS
+
+	h := &Helm{
+		settings:         cli.New(),
+		restClientGetter: getter,
+	}
+	h.WithNamespace(installNamespace)
+
+	cfg, err := h.initActionConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	kc, ok := cfg.KubeClient.(*kube.Client)
+	if !ok {
+		t.Fatalf("KubeClient type = %T, want *kube.Client", cfg.KubeClient)
+	}
+	if kc.Namespace != installNamespace {
+		t.Errorf("kube client namespace = %q, want %q", kc.Namespace, installNamespace)
+	}
+
+	got, _, err := getter.ToRawKubeConfigLoader().Namespace()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != kubeconfigNamespace {
+		t.Errorf("kubeconfig namespace = %q, want %q", got, kubeconfigNamespace)
+	}
+}
 
 func TestReleaseStatus(t *testing.T) {
 	const name = "test-release"

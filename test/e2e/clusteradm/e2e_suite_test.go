@@ -5,8 +5,8 @@ import (
 	"flag"
 	"testing"
 
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/kubectl/pkg/scheme"
@@ -39,45 +39,45 @@ func init() {
 }
 
 func TestE2EClusteradm(t *testing.T) {
-	gomega.RegisterFailHandler(ginkgo.Fail)
+	RegisterFailHandler(Fail)
 	// fetch the current config
-	suiteConfig, reporterConfig := ginkgo.GinkgoConfiguration()
+	suiteConfig, reporterConfig := GinkgoConfiguration()
 	// adjust it
 	suiteConfig.SkipStrings = []string{"NEVER-RUN"}
 	// suiteConfig.FocusStrings = []string{"test clusteradm with manual bootstrap token"}
 	reporterConfig.FullTrace = true
 
-	ginkgo.RunSpecs(t, "E2E clusteradm test", suiteConfig, reporterConfig)
+	RunSpecs(t, "E2E clusteradm test", suiteConfig, reporterConfig)
 }
 
-var _ = ginkgo.BeforeSuite(func() {
-	ginkgo.By("Starting e2e test environment")
+var _ = BeforeSuite(func() {
+	By("Starting e2e test environment")
 
-	logger := zap.New(zap.WriteTo(ginkgo.GinkgoWriter), zap.UseDevMode(true))
+	logger := zap.New(zap.WriteTo(GinkgoWriter), zap.UseDevMode(true))
 	logf.SetLogger(logger)
 	var err error
 
 	// set cluster info and start clusters.
 	e2e, err = util.PrepareE2eEnvironment(bundleVersion)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 
 	hubConfig := e2e.HubKubeConfig()
 	kubeClient, err = kubernetes.NewForConfig(hubConfig)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 
 	managedClusterConfig := e2e.ManagedClusterKubeConfig()
 	managedClusterKubeClient, err = kubernetes.NewForConfig(managedClusterConfig)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 
 	dynamicClient, err = dynamic.NewForConfig(hubConfig)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	clusterClient, err = clusterv1client.NewForConfig(hubConfig)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	addonClient, err = addonclientset.NewForConfig(hubConfig)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	operatorClient, err = operatorclient.NewForConfig(hubConfig)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 
 	err = clusterv1.Install(scheme.Scheme)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 })

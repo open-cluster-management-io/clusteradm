@@ -2,32 +2,32 @@
 package clusteradme2e
 
 import (
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	"open-cluster-management.io/clusteradm/test/e2e/util"
 )
 
-var _ = ginkgo.Describe("test clusteradm with service account", ginkgo.Label("join-hub-sa"), func() {
-	ginkgo.BeforeEach(func(ctx ginkgo.SpecContext) {
-		ginkgo.By("clear e2e environment...")
+var _ = Describe("test clusteradm with service account", Label("join-hub-sa"), func() {
+	BeforeEach(func(ctx SpecContext) {
+		By("clear e2e environment...")
 		err := e2e.ClearEnv(ctx)
-		gomega.Expect(err).NotTo(gomega.HaveOccurred())
+		Expect(err).NotTo(HaveOccurred())
 	})
 
-	ginkgo.Context("join hub scenario with service account", func() {
+	Context("join hub scenario with service account", func() {
 		var err error
 
-		ginkgo.It("should managedclusters join and accepted successfully", func(ctx ginkgo.SpecContext) {
-			ginkgo.By("init hub with service account")
+		It("should managedclusters join and accepted successfully", func(ctx SpecContext) {
+			By("init hub with service account")
 			clusterAdm := e2e.Clusteradm()
 			err = clusterAdm.Init(
 				"--context", e2e.Cluster().Hub().Context(),
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm init error")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm init error")
 
 			util.WaitClusterManagerApplied(ctx, operatorClient, e2e)
 
-			ginkgo.By("managedcluster1 join hub")
+			By("managedcluster1 join hub")
 			err = e2e.Clusteradm().Join(
 				"--context", e2e.Cluster().ManagedCluster1().Context(),
 				"--hub-token", clusterAdm.Result().Token(), "--hub-apiserver", clusterAdm.Result().Host(),
@@ -35,33 +35,33 @@ var _ = ginkgo.Describe("test clusteradm with service account", ginkgo.Label("jo
 				"--wait",
 				"--force-internal-endpoint-lookup",
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "managedcluster1 join error")
+			Expect(err).NotTo(HaveOccurred(), "managedcluster1 join error")
 
-			ginkgo.By("hub accept managedcluster1")
+			By("hub accept managedcluster1")
 			err = e2e.Clusteradm().Accept(
 				"--clusters", e2e.Cluster().ManagedCluster1().Name(),
 				"--wait",
 				"--context", e2e.Cluster().Hub().Context(),
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm accept error")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm accept error")
 
-			ginkgo.By("get token from hub")
+			By("get token from hub")
 			err = clusterAdm.Get("token")
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm get token error")
-			gomega.Expect(clusterAdm.Result().RawCommand()).NotTo(gomega.BeEmpty(), "clusteradm get token command is empty")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm get token error")
+			Expect(clusterAdm.Result().RawCommand()).NotTo(BeEmpty(), "clusteradm get token command is empty")
 
-			ginkgo.By("delete token")
+			By("delete token")
 			err = e2e.Clusteradm().Delete(
 				"token",
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm delete token error")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm delete token error")
 
-			ginkgo.By("get token from hub")
+			By("get token from hub")
 			err = clusterAdm.Get(
 				"token",
 			)
-			gomega.Expect(err).To(gomega.HaveOccurred())
-			gomega.Expect(err.Error()).To(gomega.ContainSubstring(
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring(
 				"serviceaccounts \"agent-registration-bootstrap\" not found",
 			), "clusteradm get token error")
 		})

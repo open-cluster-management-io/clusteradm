@@ -8,9 +8,7 @@ import (
 	"os"
 	"time"
 
-	"open-cluster-management.io/clusteradm/pkg/version"
-
-	"github.com/onsi/gomega"
+	. "github.com/onsi/gomega"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -23,6 +21,7 @@ import (
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
 	operatorv1 "open-cluster-management.io/api/operator/v1"
 	"open-cluster-management.io/clusteradm/pkg/config"
+	"open-cluster-management.io/clusteradm/pkg/version"
 )
 
 // WaitNamespaceDeleted receive a kubeconfigpath, a context name and a namespace name,
@@ -132,11 +131,11 @@ func CleanupTestImagePullCredentialFile(fileName string) {
 }
 
 func WaitClusterManagerApplied(ctx context.Context, operatorClient operatorclient.Interface, e2eConf *TestE2eConfig) {
-	gomega.Expect(e2eConf).NotTo(gomega.BeNil())
+	Expect(e2eConf).NotTo(BeNil())
 	kubeClient, err := kubernetes.NewForConfig(e2eConf.Cluster().hub.kubeConfig)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 
-	gomega.Eventually(func() error {
+	Eventually(func() error {
 		cm, err := operatorClient.OperatorV1().ClusterManagers().Get(ctx, "cluster-manager", metav1.GetOptions{})
 		if err != nil {
 			return err
@@ -168,7 +167,7 @@ func WaitClusterManagerApplied(ctx context.Context, operatorClient operatorclien
 		}
 		return nil
 
-	}, time.Second*60, time.Second*2).Should(gomega.Succeed())
+	}, time.Second*60, time.Second*2).Should(Succeed())
 }
 
 func CheckOperatorAndAgentVersion(ctx context.Context, mcl1KubeClient kubernetes.Interface, operatorBundleVersion, registrationBundleVersion string) error {

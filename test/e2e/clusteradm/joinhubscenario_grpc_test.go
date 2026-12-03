@@ -5,36 +5,36 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	clusterapiv1 "open-cluster-management.io/api/cluster/v1"
 	operatorv1 "open-cluster-management.io/api/operator/v1"
 	"open-cluster-management.io/clusteradm/test/e2e/util"
 )
 
-var _ = ginkgo.Describe("test clusteradm join with grpc", ginkgo.Label("join-hub-grpc"), func() {
-	ginkgo.BeforeEach(func(ctx ginkgo.SpecContext) {
-		ginkgo.By("clear e2e environment...")
+var _ = Describe("test clusteradm join with grpc", Label("join-hub-grpc"), func() {
+	BeforeEach(func(ctx SpecContext) {
+		By("clear e2e environment...")
 		err := e2e.ClearEnv(ctx)
-		gomega.Expect(err).NotTo(gomega.HaveOccurred())
+		Expect(err).NotTo(HaveOccurred())
 	})
-	ginkgo.AfterEach(func(ctx ginkgo.SpecContext) {
+	AfterEach(func(ctx SpecContext) {
 		err := util.WaitClustersDeleted(ctx, e2e.Cluster().Hub().KubeConfig())
-		gomega.Expect(err).NotTo(gomega.HaveOccurred())
+		Expect(err).NotTo(HaveOccurred())
 
 		err = e2e.Clusteradm().Unjoin(
 			"--context", e2e.Cluster().Hub().Context(),
 			"--cluster-name", e2e.Cluster().Hub().Name(),
 		)
-		gomega.Expect(err).NotTo(gomega.HaveOccurred())
+		Expect(err).NotTo(HaveOccurred())
 	})
 
-	ginkgo.Context("join hub scenario with grpc", func() {
+	Context("join hub scenario with grpc", func() {
 		var err error
 
-		ginkgo.It("should managedCluster join with grpc", func(ctx ginkgo.SpecContext) {
-			ginkgo.By("init hub")
+		It("should managedCluster join with grpc", func(ctx SpecContext) {
+			By("init hub")
 			clusterAdm := e2e.Clusteradm()
 			err = clusterAdm.Init(
 				"--context", e2e.Cluster().Hub().Context(),
@@ -43,23 +43,23 @@ var _ = ginkgo.Describe("test clusteradm join with grpc", ginkgo.Label("join-hub
 				"--feature-gates=ManagedClusterAutoApproval=true",
 				"--auto-approved-grpc-identities", "system:serviceaccount:open-cluster-management:agent-registration-bootstrap",
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm init error")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm init error")
 			util.WaitClusterManagerApplied(ctx, operatorClient, e2e)
 
 			var clusterManager *operatorv1.ClusterManager
-			gomega.Eventually(func() error {
+			Eventually(func() error {
 				clusterManager, err = operatorClient.OperatorV1().ClusterManagers().Get(ctx,
 					"cluster-manager", metav1.GetOptions{})
 				return err
-			}, time.Second*60, time.Second*2).Should(gomega.Succeed())
+			}, time.Second*60, time.Second*2).Should(Succeed())
 
-			gomega.Expect(len(clusterManager.Spec.RegistrationConfiguration.RegistrationDrivers)).To(
-				gomega.Equal(2), "should have 2 registration drivers")
+			Expect(len(clusterManager.Spec.RegistrationConfiguration.RegistrationDrivers)).To(
+				Equal(2), "should have 2 registration drivers")
 
-			gomega.Expect(clusterManager.Spec.ServerConfiguration.EndpointsExposure[0].Protocol).To(
-				gomega.Equal("grpc"), "server config endpoint exposure protocol should be grpc")
+			Expect(clusterManager.Spec.ServerConfiguration.EndpointsExposure[0].Protocol).To(
+				Equal("grpc"), "server config endpoint exposure protocol should be grpc")
 
-			ginkgo.By(fmt.Sprintf("join hub as managedCluster %s with grpc", e2e.Cluster().Hub().Name()))
+			By(fmt.Sprintf("join hub as managedCluster %s with grpc", e2e.Cluster().Hub().Name()))
 			err = e2e.Clusteradm().Join(
 				"--context", e2e.Cluster().Hub().Context(),
 				"--hub-token", clusterAdm.Result().Token(),
@@ -70,25 +70,25 @@ var _ = ginkgo.Describe("test clusteradm join with grpc", ginkgo.Label("join-hub
 				"--force-internal-endpoint-lookup",
 				"--wait",
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "managedCluster join error")
+			Expect(err).NotTo(HaveOccurred(), "managedCluster join error")
 
-			ginkgo.By("wait for klusterlet CR to be created and verify grpc authType")
+			By("wait for klusterlet CR to be created and verify grpc authType")
 
 			var klusterlet *operatorv1.Klusterlet
-			gomega.Eventually(func() error {
+			Eventually(func() error {
 				klusterlet, err = operatorClient.OperatorV1().Klusterlets().Get(
 					ctx, "klusterlet", metav1.GetOptions{})
 				return err
-			}, time.Second*60, time.Second*2).Should(gomega.Succeed())
+			}, time.Second*60, time.Second*2).Should(Succeed())
 
-			ginkgo.By("verify klusterlet has grpc authType in registrationConfiguration")
-			gomega.Expect(klusterlet.Spec.RegistrationConfiguration).NotTo(gomega.BeNil())
-			gomega.Expect(klusterlet.Spec.RegistrationConfiguration.RegistrationDriver).NotTo(gomega.BeNil())
-			gomega.Expect(klusterlet.Spec.RegistrationConfiguration.RegistrationDriver.AuthType).To(
-				gomega.Equal(operatorv1.GRPCAuthType), "klusterlet should have grpc authType")
+			By("verify klusterlet has grpc authType in registrationConfiguration")
+			Expect(klusterlet.Spec.RegistrationConfiguration).NotTo(BeNil())
+			Expect(klusterlet.Spec.RegistrationConfiguration.RegistrationDriver).NotTo(BeNil())
+			Expect(klusterlet.Spec.RegistrationConfiguration.RegistrationDriver.AuthType).To(
+				Equal(operatorv1.GRPCAuthType), "klusterlet should have grpc authType")
 
-			ginkgo.By(fmt.Sprintf("wait for cluster %s to become available", e2e.Cluster().Hub().Name()))
-			gomega.Eventually(func() bool {
+			By(fmt.Sprintf("wait for cluster %s to become available", e2e.Cluster().Hub().Name()))
+			Eventually(func() bool {
 				managedCluster, err := clusterClient.ClusterV1().ManagedClusters().Get(
 					ctx, e2e.Cluster().Hub().Name(), metav1.GetOptions{})
 				if err != nil {
@@ -101,7 +101,7 @@ var _ = ginkgo.Describe("test clusteradm join with grpc", ginkgo.Label("join-hub
 					}
 				}
 				return false
-			}, time.Second*120, time.Second*2).Should(gomega.BeTrue(), "managedCluster should become available")
+			}, time.Second*120, time.Second*2).Should(BeTrue(), "managedCluster should become available")
 		})
 	})
 })

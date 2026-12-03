@@ -210,7 +210,7 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 		}
 	}
 
-	return o.Helm.InstallChart(ctx, addonChartToInstall.ChartName, repoName)
+	return o.Helm.InstallChart(ctx, "hubaddon", addonChartToInstall.ChartName, repoName)
 }
 
 func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) error {
@@ -224,7 +224,7 @@ func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) er
 	}
 	switch status {
 	case "":
-		err = o.Helm.InstallChart(ctx, addonChart.CRDChartName, repoName)
+		err = o.Helm.InstallChart(ctx, "hubaddon", addonChart.CRDChartName, repoName)
 	case release.StatusDeployed:
 		// Already installed, reuse it.
 	default:

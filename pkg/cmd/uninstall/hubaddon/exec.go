@@ -123,6 +123,8 @@ func (o *Options) runWithHelmClient(addon string) error {
 		addonChart.Namespace = o.values.Namespace
 	}
 
+	o.Helm.WithReleaseCmdLabel("hubaddon")
+
 	o.Helm.WithNamespace(addonChart.Namespace)
 	return o.Helm.UninstallRelease(addonChart.ChartName)
 }

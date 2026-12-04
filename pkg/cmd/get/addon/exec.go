@@ -16,7 +16,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/klog/v2"
 
-	addonv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
 	addonclient "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
 	workclient "open-cluster-management.io/api/client/work/clientset/versioned"
@@ -81,21 +81,21 @@ func (o *Options) run(ctx context.Context) (err error) {
 		clusters = o.ClusterOptions.AllClusters()
 	}
 
-	cmaList, err := addonClient.AddonV1alpha1().ClusterManagementAddOns().List(ctx, metav1.ListOptions{})
+	cmaList, err := addonClient.AddonV1beta1().ClusterManagementAddOns().List(ctx, metav1.ListOptions{})
 	if err != nil {
 		return err
 	}
 
-	addonList, err := addonClient.AddonV1alpha1().
+	addonList, err := addonClient.AddonV1beta1().
 		ManagedClusterAddOns(metav1.NamespaceAll).
 		List(ctx, metav1.ListOptions{})
 	if err != nil {
 		return err
 	}
-	mcaByName := make(map[string][]addonv1alpha1.ManagedClusterAddOn)
+	mcaByName := make(map[string][]addonv1beta1.ManagedClusterAddOn)
 	for _, addon := range addonList.Items {
 		if _, ok := mcaByName[addon.Name]; !ok {
-			mcaByName[addon.Name] = []addonv1alpha1.ManagedClusterAddOn{}
+			mcaByName[addon.Name] = []addonv1beta1.ManagedClusterAddOn{}
 		}
 		mcaByName[addon.Name] = append(mcaByName[addon.Name], addon)
 	}
@@ -118,11 +118,11 @@ func (o *Options) run(ctx context.Context) (err error) {
 
 func (o *Options) convertToTreeFunc(
 	clusters []string,
-	mcaByName map[string][]addonv1alpha1.ManagedClusterAddOn,
+	mcaByName map[string][]addonv1beta1.ManagedClusterAddOn,
 	works []workapiv1.ManifestWork,
 ) func(obj runtime.Object, tree *printer.TreePrinter) (*printer.TreePrinter, error) {
 	return func(obj runtime.Object, tree *printer.TreePrinter) (*printer.TreePrinter, error) {
-		if cmaList, ok := obj.(*addonv1alpha1.ClusterManagementAddOnList); ok {
+		if cmaList, ok := obj.(*addonv1beta1.ClusterManagementAddOnList); ok {
 			for _, cma := range cmaList.Items {
 				if !shouldShow(o.addons, cma.Name) {
 					continue
@@ -146,7 +146,7 @@ func (o *Options) convertToTreeFunc(
 	}
 }
 
-func (o *Options) convertToTableFunc(mcaByName map[string][]addonv1alpha1.ManagedClusterAddOn) func(obj runtime.Object) (*metav1.Table, error) {
+func (o *Options) convertToTableFunc(mcaByName map[string][]addonv1beta1.ManagedClusterAddOn) func(obj runtime.Object) (*metav1.Table, error) {
 	return func(obj runtime.Object) (*metav1.Table, error) {
 		klog.V(3).InfoS("values:", "addons", mcaByName)
 		table := &metav1.Table{
@@ -157,7 +157,7 @@ func (o *Options) convertToTableFunc(mcaByName map[string][]addonv1alpha1.Manage
 			Rows: []metav1.TableRow{},
 		}
 
-		if cmaList, ok := obj.(*addonv1alpha1.ClusterManagementAddOnList); ok {
+		if cmaList, ok := obj.(*addonv1beta1.ClusterManagementAddOnList); ok {
 			for _, cma := range cmaList.Items {
 				if !shouldShow(o.addons, cma.Name) {
 					continue
@@ -174,7 +174,7 @@ func (o *Options) convertToTableFunc(mcaByName map[string][]addonv1alpha1.Manage
 	}
 }
 
-func addonCondition(addon addonv1alpha1.ManagedClusterAddOn) map[string]any {
+func addonCondition(addon addonv1beta1.ManagedClusterAddOn) map[string]any {
 	conds := map[string]any{}
 	testingConds := []string{
 		"Available",

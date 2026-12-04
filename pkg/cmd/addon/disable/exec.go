@@ -106,7 +106,7 @@ func (o *Options) runWithClient(
 
 	for _, addon := range addons {
 		for _, clusterName := range clusters {
-			err := addonClient.AddonV1alpha1().ManagedClusterAddOns(clusterName).Delete(ctx,
+			err := addonClient.AddonV1beta1().ManagedClusterAddOns(clusterName).Delete(ctx,
 				addon,
 				metav1.DeleteOptions{})
 			if err != nil {

@@ -13,7 +13,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/rand"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 
-	addonapiv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
 	clusterapiv1 "open-cluster-management.io/api/cluster/v1"
 )
 
@@ -42,7 +42,7 @@ var _ = ginkgo.Describe("addon enable", func() {
 	ginkgo.AfterEach(func(ctx ginkgo.SpecContext) {
 		ginkgo.By("Delete cluster management add-on")
 		for _, addon := range addons {
-			err = addonClient.AddonV1alpha1().ClusterManagementAddOns().Delete(
+			err = addonClient.AddonV1beta1().ClusterManagementAddOns().Delete(
 				ctx, addon, metav1.DeleteOptions{})
 			if err != nil && !errors.IsNotFound(err) {
 				gomega.Expect(err).ToNot(gomega.HaveOccurred())
@@ -74,18 +74,18 @@ var _ = ginkgo.Describe("addon enable", func() {
 	assertCreatingClusterManagementAddOn := func(ctx ginkgo.SpecContext, cmaName string) {
 		ginkgo.By(fmt.Sprintf("Create %s ClusterManagementAddOn", cmaName))
 
-		cma := &addonapiv1alpha1.ClusterManagementAddOn{
+		cma := &addonv1beta1.ClusterManagementAddOn{
 			ObjectMeta: metav1.ObjectMeta{
 				Name: cmaName,
 			},
-			Spec: addonapiv1alpha1.ClusterManagementAddOnSpec{
-				InstallStrategy: addonapiv1alpha1.InstallStrategy{
-					Type: addonapiv1alpha1.AddonInstallStrategyManual,
+			Spec: addonv1beta1.ClusterManagementAddOnSpec{
+				InstallStrategy: addonv1beta1.InstallStrategy{
+					Type: addonv1beta1.AddonInstallStrategyManual,
 				},
 			},
 		}
 
-		_, err = addonClient.AddonV1alpha1().ClusterManagementAddOns().Create(
+		_, err = addonClient.AddonV1beta1().ClusterManagementAddOns().Create(
 			ctx, cma, metav1.CreateOptions{})
 		gomega.Expect(err).ToNot(gomega.HaveOccurred())
 	}
@@ -117,7 +117,7 @@ var _ = ginkgo.Describe("addon enable", func() {
 
 				for _, cluster := range clusters {
 					gomega.Eventually(
-						addonClient.AddonV1alpha1().ManagedClusterAddOns(cluster).Get,
+						addonClient.AddonV1beta1().ManagedClusterAddOns(cluster).Get,
 						eventuallyTimeout, eventuallyInterval,
 					).WithArguments(
 						ctx, addon, metav1.GetOptions{},
@@ -183,7 +183,7 @@ var _ = ginkgo.Describe("addon enable", func() {
 
 		ginkgo.AfterEach(func(ctx ginkgo.SpecContext) {
 			// Clean up AddOnDeploymentConfig
-			err := addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Delete(
+			err := addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Delete(
 				ctx, configName, metav1.DeleteOptions{})
 			if err != nil && !errors.IsNotFound(err) {
 				gomega.Expect(err).ToNot(gomega.HaveOccurred())
@@ -236,7 +236,7 @@ spec:
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
 			// Verify ManagedClusterAddOn was created with configs
-			mca, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(cluster1Name).Get(
+			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
 				ctx, "argocd", metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 			gomega.Expect(mca.Spec.Configs).To(gomega.HaveLen(1))
@@ -246,7 +246,7 @@ spec:
 			gomega.Expect(mca.Spec.Configs[0].Name).To(gomega.Equal(configName))
 
 			// Verify AddOnDeploymentConfig was created
-			adc, err := addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Get(
+			adc, err := addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Get(
 				ctx, configName, metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 			gomega.Expect(adc.Name).To(gomega.Equal(configName))
@@ -304,7 +304,7 @@ spec:
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
 			// Verify ManagedClusterAddOn was created with multiple configs
-			mca, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(cluster1Name).Get(
+			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
 				ctx, "governance-policy-framework", metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 			gomega.Expect(mca.Spec.Configs).To(gomega.HaveLen(2))
@@ -322,20 +322,20 @@ spec:
 			gomega.Expect(mca.Spec.Configs[1].Name).To(gomega.Equal(config2Name))
 
 			// Verify both AddOnDeploymentConfigs were created
-			_, err = addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Get(
+			_, err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Get(
 				ctx, config1Name, metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
-			_, err = addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Get(
+			_, err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Get(
 				ctx, config2Name, metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
 			// Clean up additional configs
-			err = addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Delete(
+			err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Delete(
 				ctx, config1Name, metav1.DeleteOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
-			err = addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Delete(
+			err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Delete(
 				ctx, config2Name, metav1.DeleteOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 		})
@@ -359,7 +359,7 @@ spec:
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
 			// Verify ManagedClusterAddOn was created without configs
-			mca, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(cluster1Name).Get(
+			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
 				ctx, "config-policy-controller", metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 			gomega.Expect(mca.Spec.Configs).To(gomega.BeNil())

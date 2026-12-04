@@ -23,7 +23,7 @@ import (
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 	"k8s.io/klog/v2"
 
-	addonv1alpha1client "open-cluster-management.io/api/client/addon/clientset/versioned"
+	addonv1beta1client "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterv1 "open-cluster-management.io/api/client/cluster/clientset/versioned/typed/cluster/v1"
 	proxyv1alpha1 "open-cluster-management.io/cluster-proxy/pkg/apis/proxy/v1alpha1"
 	"open-cluster-management.io/cluster-proxy/pkg/common"
@@ -182,12 +182,12 @@ func NewCmd(clusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags, stream
 }
 
 func getProxyConfig(ctx context.Context, hubRestConfig *rest.Config, streams genericiooptions.IOStreams) (*proxyv1alpha1.ManagedProxyConfiguration, error) {
-	addonClient, err := addonv1alpha1client.NewForConfig(hubRestConfig)
+	addonClient, err := addonv1beta1client.NewForConfig(hubRestConfig)
 	if err != nil {
 		return nil, errors.Wrapf(err, "failed initializing addon api client")
 	}
 
-	_, err = addonClient.AddonV1alpha1().ClusterManagementAddOns().Get(
+	_, err = addonClient.AddonV1beta1().ClusterManagementAddOns().Get(
 		ctx,
 		"cluster-proxy",
 		metav1.GetOptions{})

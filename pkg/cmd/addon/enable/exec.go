@@ -20,7 +20,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/yaml"
 	"k8s.io/klog/v2"
 
-	addonv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
 	addonclientset "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
 	"open-cluster-management.io/clusteradm/pkg/helpers/parse"
@@ -35,7 +35,7 @@ type ClusterAddonInfo struct {
 
 // applyConfigFileAndBuildReferences reads the config file, applies the resources to the cluster,
 // and builds AddOnConfig references from the applied resources
-func applyConfigFileAndBuildReferences(o *Options) ([]addonv1alpha1.AddOnConfig, error) {
+func applyConfigFileAndBuildReferences(o *Options) ([]addonv1beta1.AddOnConfig, error) {
 	if o.ConfigFile == "" {
 		return nil, nil
 	}
@@ -74,7 +74,7 @@ func applyConfigFileAndBuildReferences(o *Options) ([]addonv1alpha1.AddOnConfig,
 	}
 
 	// Parse each applied resource to build AddOnConfig references
-	var configs []addonv1alpha1.AddOnConfig
+	var configs []addonv1beta1.AddOnConfig
 	restMapper, err := o.ClusteradmFlags.KubectlFactory.ToRESTMapper()
 	if err != nil {
 		return nil, fmt.Errorf("failed to get REST mapper: %w", err)
@@ -104,12 +104,12 @@ func applyConfigFileAndBuildReferences(o *Options) ([]addonv1alpha1.AddOnConfig,
 		}
 
 		// Build AddOnConfig
-		config := addonv1alpha1.AddOnConfig{
-			ConfigGroupResource: addonv1alpha1.ConfigGroupResource{
+		config := addonv1beta1.AddOnConfig{
+			ConfigGroupResource: addonv1beta1.ConfigGroupResource{
 				Group:    gvk.Group,
 				Resource: mapping.Resource.Resource,
 			},
-			ConfigReferent: addonv1alpha1.ConfigReferent{
+			ConfigReferent: addonv1beta1.ConfigReferent{
 				Namespace: obj.GetNamespace(),
 				Name:      obj.GetName(),
 			},
@@ -121,7 +121,7 @@ func applyConfigFileAndBuildReferences(o *Options) ([]addonv1alpha1.AddOnConfig,
 	return configs, nil
 }
 
-func NewClusterAddonInfo(cn string, o *Options, an string, configs []addonv1alpha1.AddOnConfig) (*addonv1alpha1.ManagedClusterAddOn, error) {
+func NewClusterAddonInfo(cn string, o *Options, an string, configs []addonv1beta1.AddOnConfig) (*addonv1beta1.ManagedClusterAddOn, error) {
 	// Parse provided annotations
 	annos := map[string]string{}
 	for _, annoString := range o.Annotate {
@@ -139,16 +139,15 @@ func NewClusterAddonInfo(cn string, o *Options, an string, configs []addonv1alph
 		return nil, err
 	}
 
-	return &addonv1alpha1.ManagedClusterAddOn{
+	return &addonv1beta1.ManagedClusterAddOn{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:        an,
 			Namespace:   cn,
 			Annotations: annos,
 			Labels:      labels,
 		},
-		Spec: addonv1alpha1.ManagedClusterAddOnSpec{
-			InstallNamespace: o.Namespace,
-			Configs:          configs,
+		Spec: addonv1beta1.ManagedClusterAddOnSpec{
+			Configs: configs,
 		},
 	}, nil
 }
@@ -248,10 +247,10 @@ func (o *Options) runWithClient(
 	return nil
 }
 
-func ApplyAddon(ctx context.Context, addonClient addonclientset.Interface, addon *addonv1alpha1.ManagedClusterAddOn) error {
-	originalAddon, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(addon.Namespace).Get(ctx, addon.Name, metav1.GetOptions{})
+func ApplyAddon(ctx context.Context, addonClient addonclientset.Interface, addon *addonv1beta1.ManagedClusterAddOn) error {
+	originalAddon, err := addonClient.AddonV1beta1().ManagedClusterAddOns(addon.Namespace).Get(ctx, addon.Name, metav1.GetOptions{})
 	if errors.IsNotFound(err) {
-		_, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(addon.Namespace).Create(ctx, addon, metav1.CreateOptions{})
+		_, err := addonClient.AddonV1beta1().ManagedClusterAddOns(addon.Namespace).Create(ctx, addon, metav1.CreateOptions{})
 		return err
 	}
 	if err != nil {
@@ -260,10 +259,9 @@ func ApplyAddon(ctx context.Context, addonClient addonclientset.Interface, addon
 
 	originalAddon.Annotations = addon.Annotations
 	originalAddon.Labels = addon.Labels
-	originalAddon.Spec.InstallNamespace = addon.Spec.InstallNamespace // nolint:staticcheck
 	if addon.Spec.Configs != nil {
 		originalAddon.Spec.Configs = addon.Spec.Configs
 	}
-	_, err = addonClient.AddonV1alpha1().ManagedClusterAddOns(addon.Namespace).Update(ctx, originalAddon, metav1.UpdateOptions{})
+	_, err = addonClient.AddonV1beta1().ManagedClusterAddOns(addon.Namespace).Update(ctx, originalAddon, metav1.UpdateOptions{})
 	return err
 }

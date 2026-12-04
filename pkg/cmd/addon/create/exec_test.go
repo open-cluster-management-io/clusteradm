@@ -12,8 +12,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/rand"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
-
-	addonapiv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
 )
 
 var _ = ginkgo.Describe("addon create", func() {
@@ -134,7 +133,7 @@ data:
 
 			cma, err := newClusterManagementAddon(o)
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
-			gomega.Expect(cma.Spec.InstallStrategy.Type).To(gomega.Equal(addonapiv1alpha1.AddonInstallStrategyManual))
+			gomega.Expect(cma.Spec.InstallStrategy.Type).To(gomega.Equal(addonv1beta1.AddonInstallStrategyManual))
 			gomega.Expect(cma.Spec.InstallStrategy.Placements).To(gomega.BeNil())
 		})
 
@@ -170,7 +169,7 @@ data:
 
 			cma, err := newClusterManagementAddon(o)
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
-			gomega.Expect(cma.Spec.InstallStrategy.Type).To(gomega.Equal(addonapiv1alpha1.AddonInstallStrategyPlacements))
+			gomega.Expect(cma.Spec.InstallStrategy.Type).To(gomega.Equal(addonv1beta1.AddonInstallStrategyPlacements))
 			gomega.Expect(cma.Spec.InstallStrategy.Placements).To(gomega.HaveLen(1))
 			gomega.Expect(cma.Spec.InstallStrategy.Placements[0].Namespace).To(gomega.Equal(placementNamespace))
 			gomega.Expect(cma.Spec.InstallStrategy.Placements[0].Name).To(gomega.Equal(placementName))
@@ -215,7 +214,7 @@ data:
 		ginkgo.AfterEach(func(ctx ginkgo.SpecContext) {
 			// Clean up ClusterManagementAddOn
 			if addonName != "" {
-				err = addonClient.AddonV1alpha1().ClusterManagementAddOns().Delete(
+				err = addonClient.AddonV1beta1().ClusterManagementAddOns().Delete(
 					ctx, addonName, metav1.DeleteOptions{})
 				if err != nil && !errors.IsNotFound(err) {
 					gomega.Expect(err).ToNot(gomega.HaveOccurred())
@@ -225,7 +224,7 @@ data:
 			// Clean up AddOnTemplate
 			if addonName != "" {
 				templateName := fmt.Sprintf("%s-0.0.1", addonName)
-				err = addonClient.AddonV1alpha1().AddOnTemplates().Delete(
+				err = addonClient.AddonV1beta1().AddOnTemplates().Delete(
 					ctx, templateName, metav1.DeleteOptions{})
 				if err != nil && !errors.IsNotFound(err) {
 					gomega.Expect(err).ToNot(gomega.HaveOccurred())
@@ -269,17 +268,17 @@ data:
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
 			// Verify ClusterManagementAddOn was created with correct install strategy
-			cma, err := addonClient.AddonV1alpha1().ClusterManagementAddOns().Get(
+			cma, err := addonClient.AddonV1beta1().ClusterManagementAddOns().Get(
 				ctx, addonName, metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
-			gomega.Expect(cma.Spec.InstallStrategy.Type).To(gomega.Equal(addonapiv1alpha1.AddonInstallStrategyPlacements))
+			gomega.Expect(cma.Spec.InstallStrategy.Type).To(gomega.Equal(addonv1beta1.AddonInstallStrategyPlacements))
 			gomega.Expect(cma.Spec.InstallStrategy.Placements).To(gomega.HaveLen(1))
 			gomega.Expect(cma.Spec.InstallStrategy.Placements[0].Namespace).To(gomega.Equal(placementNamespace))
 			gomega.Expect(cma.Spec.InstallStrategy.Placements[0].Name).To(gomega.Equal(placementName))
 
 			// Verify AddOnTemplate was created
 			templateName := fmt.Sprintf("%s-0.0.1", addonName)
-			template, err := addonClient.AddonV1alpha1().AddOnTemplates().Get(
+			template, err := addonClient.AddonV1beta1().AddOnTemplates().Get(
 				ctx, templateName, metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 			gomega.Expect(template.Spec.AddonName).To(gomega.Equal(addonName))
@@ -319,10 +318,10 @@ data:
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
 			// Verify ClusterManagementAddOn was created with Manual install strategy
-			cma, err := addonClient.AddonV1alpha1().ClusterManagementAddOns().Get(
+			cma, err := addonClient.AddonV1beta1().ClusterManagementAddOns().Get(
 				ctx, addonName, metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
-			gomega.Expect(cma.Spec.InstallStrategy.Type).To(gomega.Equal(addonapiv1alpha1.AddonInstallStrategyManual))
+			gomega.Expect(cma.Spec.InstallStrategy.Type).To(gomega.Equal(addonv1beta1.AddonInstallStrategyManual))
 			gomega.Expect(cma.Spec.InstallStrategy.Placements).To(gomega.BeNil())
 		})
 	})

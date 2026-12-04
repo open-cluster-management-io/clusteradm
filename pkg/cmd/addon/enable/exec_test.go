@@ -359,7 +359,8 @@ spec:
 			err := o.runWithClient(ctx, clusterClient, addonClient, []string{"config-policy-controller"}, clusters)
 			Expect(err).ToNot(HaveOccurred())
 
-			// Verify ManagedClusterAddOn was created without configs
+			// Verify ManagedClusterAddOn was created without configs.
+			// The default install namespace is left to the addon manager.
 			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
 				ctx, "config-policy-controller", metav1.GetOptions{})
 			Expect(err).ToNot(HaveOccurred())

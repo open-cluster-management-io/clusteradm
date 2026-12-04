@@ -139,6 +139,7 @@ func NewClusterAddonInfo(cn string, o *Options, an string, configs []addonv1alph
 		return nil, err
 	}
 
+	// nolint:staticcheck // TODO: InstallNamespace is deprecated.
 	return &addonv1alpha1.ManagedClusterAddOn{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:        an,

@@ -10,7 +10,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	fakekube "k8s.io/client-go/kubernetes/fake"
 	"k8s.io/client-go/tools/clientcmd"
-	"k8s.io/client-go/tools/clientcmd/api"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
 	testinghelper "open-cluster-management.io/clusteradm/pkg/helpers/testing"
@@ -25,7 +24,7 @@ func Test_loadCurrentCluster(t *testing.T) {
 	tests := []struct {
 		name    string
 		args    args
-		want    *api.Cluster
+		want    *clientcmdapi.Cluster
 		wantErr bool
 	}{
 		{
@@ -33,7 +32,7 @@ func Test_loadCurrentCluster(t *testing.T) {
 			args: args{
 				kubeConfigFilePath: kubeconfigFilePath,
 			},
-			want: &api.Cluster{
+			want: &clientcmdapi.Cluster{
 				LocationOfOrigin:         kubeconfigFilePath,
 				Server:                   "https://localhost:8443",
 				TLSServerName:            "",

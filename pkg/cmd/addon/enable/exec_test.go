@@ -358,11 +358,70 @@ spec:
 			err := o.runWithClient(ctx, clusterClient, addonClient, []string{"config-policy-controller"}, clusters)
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 
-			// Verify ManagedClusterAddOn was created without configs
+			// Verify ManagedClusterAddOn was created without configs.
+			// The default install namespace is left to the addon manager.
 			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
 				ctx, "config-policy-controller", metav1.GetOptions{})
 			gomega.Expect(err).ToNot(gomega.HaveOccurred())
 			gomega.Expect(mca.Spec.Configs).To(gomega.BeNil())
+			gomega.Expect(mca.Annotations).ToNot(gomega.HaveKey(addonv1beta1.InstallNamespaceAnnotation))
+		})
+
+		ginkgo.It("Should set agentInstallNamespace on the config from the file", func(ctx ginkgo.SpecContext) {
+			assertCreatingClusters(ctx, cluster1Name)
+			assertCreatingClusterManagementAddOn(ctx, "argocd")
+
+			installNamespace := "custom-addon-ns"
+			configContent := fmt.Sprintf(`apiVersion: addon.open-cluster-management.io/v1alpha1
+kind: AddOnDeploymentConfig
+metadata:
+  name: %s
+  namespace: %s
+spec:
+  customizedVariables:
+  - name: LOG_LEVEL
+    value: "debug"
+`, configName, configNamespace)
+
+			tmpFile, err := os.CreateTemp("", "addon-config-*.yaml")
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+			defer os.Remove(tmpFile.Name())
+
+			_, err = tmpFile.WriteString(configContent)
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+			tmpFile.Close()
+
+			o := Options{
+				Namespace:  installNamespace,
+				ConfigFile: tmpFile.Name(),
+				Streams:    streams,
+			}
+			o.ClusteradmFlags = testFlags
+
+			err = o.runWithClient(ctx, clusterClient, addonClient, []string{"argocd"}, []string{cluster1Name})
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+
+			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
+				ctx, "argocd", metav1.GetOptions{})
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+			gomega.Expect(mca.Spec.Configs).To(gomega.HaveLen(1))
+			gomega.Expect(mca.Spec.Configs[0].Name).To(gomega.Equal(configName))
+			gomega.Expect(mca.Spec.Configs[0].Namespace).To(gomega.Equal(configNamespace))
+			gomega.Expect(mca.Annotations).To(gomega.HaveKeyWithValue(addonv1beta1.InstallNamespaceAnnotation, installNamespace))
+
+			adc, err := addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Get(
+				ctx, configName, metav1.GetOptions{})
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+			gomega.Expect(adc.Spec.AgentInstallNamespace).To(gomega.Equal(installNamespace))
+			gomega.Expect(adc.Spec.CustomizedVariables).To(gomega.ConsistOf(addonv1beta1.CustomizedVariable{
+				Name:  "LOG_LEVEL",
+				Value: "debug",
+			}))
+			gomega.Expect(adc.OwnerReferences).To(gomega.BeEmpty())
+
+			_, err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(cluster1Name).Get(
+				ctx, installNamespaceConfigName("argocd"), metav1.GetOptions{})
+			gomega.Expect(errors.IsNotFound(err)).To(gomega.BeTrue())
 		})
 
 		ginkgo.It("Should return error when config file does not exist", func(ctx ginkgo.SpecContext) {
@@ -383,6 +442,81 @@ spec:
 			err := o.runWithClient(ctx, clusterClient, addonClient, []string{"argocd"}, clusters)
 			gomega.Expect(err).To(gomega.HaveOccurred())
 			gomega.Expect(err.Error()).To(gomega.ContainSubstring("failed to read config file"))
+		})
+	})
+
+	ginkgo.Context("addon enable install namespace", func() {
+		const addonName = "argocd"
+
+		ginkgo.It("Should create an AddOnDeploymentConfig for a custom namespace", func(ctx ginkgo.SpecContext) {
+			assertCreatingClusters(ctx, cluster1Name)
+			assertCreatingClusters(ctx, cluster2Name)
+			assertCreatingClusterManagementAddOn(ctx, addonName)
+
+			installNamespace := "custom-addon-ns"
+			o := Options{
+				Namespace: installNamespace,
+				Annotate:  []string{"example.com/foo=bar"},
+				Streams:   streams,
+			}
+
+			clusters := []string{cluster1Name, cluster2Name}
+			err := o.runWithClient(ctx, clusterClient, addonClient, []string{addonName}, clusters)
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+
+			for _, clusterName := range clusters {
+				mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(clusterName).Get(
+					ctx, addonName, metav1.GetOptions{})
+				gomega.Expect(err).ToNot(gomega.HaveOccurred())
+				gomega.Expect(mca.Annotations).To(gomega.HaveKeyWithValue(addonv1beta1.InstallNamespaceAnnotation, installNamespace))
+				gomega.Expect(mca.Annotations).To(gomega.HaveKeyWithValue("example.com/foo", "bar"))
+				gomega.Expect(mca.Spec.Configs).To(gomega.HaveLen(1))
+				gomega.Expect(mca.Spec.Configs[0].Group).To(gomega.Equal(addonv1beta1.GroupName))
+				gomega.Expect(mca.Spec.Configs[0].Resource).To(gomega.Equal(addOnDeploymentConfigResource))
+				gomega.Expect(mca.Spec.Configs[0].Namespace).To(gomega.Equal(clusterName))
+				gomega.Expect(mca.Spec.Configs[0].Name).To(gomega.Equal(installNamespaceConfigName(addonName)))
+
+				adc, err := addonClient.AddonV1beta1().AddOnDeploymentConfigs(clusterName).Get(
+					ctx, installNamespaceConfigName(addonName), metav1.GetOptions{})
+				gomega.Expect(err).ToNot(gomega.HaveOccurred())
+				gomega.Expect(adc.Spec.AgentInstallNamespace).To(gomega.Equal(installNamespace))
+				gomega.Expect(adc.OwnerReferences).To(gomega.HaveLen(1))
+				gomega.Expect(adc.OwnerReferences[0].APIVersion).To(gomega.Equal(addonv1beta1.SchemeGroupVersion.String()))
+				gomega.Expect(adc.OwnerReferences[0].Kind).To(gomega.Equal("ManagedClusterAddOn"))
+				gomega.Expect(adc.OwnerReferences[0].Name).To(gomega.Equal(addonName))
+				gomega.Expect(adc.OwnerReferences[0].UID).To(gomega.Equal(mca.UID))
+				gomega.Expect(adc.OwnerReferences[0].Controller).To(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("Should update the install namespace when enable runs again", func(ctx ginkgo.SpecContext) {
+			assertCreatingClusters(ctx, cluster1Name)
+			assertCreatingClusterManagementAddOn(ctx, addonName)
+
+			o := Options{
+				Namespace: "ns-one",
+				Streams:   streams,
+			}
+			err := o.runWithClient(ctx, clusterClient, addonClient, []string{addonName}, []string{cluster1Name})
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+
+			o.Namespace = "ns-two"
+			err = o.runWithClient(ctx, clusterClient, addonClient, []string{addonName}, []string{cluster1Name})
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+
+			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
+				ctx, addonName, metav1.GetOptions{})
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+			gomega.Expect(mca.Annotations).To(gomega.HaveKeyWithValue(addonv1beta1.InstallNamespaceAnnotation, "ns-two"))
+			gomega.Expect(mca.Spec.Configs).To(gomega.HaveLen(1))
+			gomega.Expect(mca.Spec.Configs[0].Name).To(gomega.Equal(installNamespaceConfigName(addonName)))
+
+			adc, err := addonClient.AddonV1beta1().AddOnDeploymentConfigs(cluster1Name).Get(
+				ctx, installNamespaceConfigName(addonName), metav1.GetOptions{})
+			gomega.Expect(err).ToNot(gomega.HaveOccurred())
+			gomega.Expect(adc.Spec.AgentInstallNamespace).To(gomega.Equal("ns-two"))
+			gomega.Expect(adc.OwnerReferences).To(gomega.HaveLen(1))
+			gomega.Expect(adc.OwnerReferences[0].UID).To(gomega.Equal(mca.UID))
 		})
 	})
 

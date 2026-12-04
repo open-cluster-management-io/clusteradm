@@ -21,7 +21,7 @@ import (
 	cmdutil "k8s.io/kubectl/pkg/cmd/util"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 
-	addonv1alpha1client "open-cluster-management.io/api/client/addon/clientset/versioned"
+	addonv1beta1client "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterv1client "open-cluster-management.io/api/client/cluster/clientset/versioned"
 
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
@@ -40,7 +40,7 @@ var (
 	restConfig    *rest.Config
 	kubeClient    kubernetes.Interface
 	clusterClient clusterv1client.Interface
-	addonClient   addonv1alpha1client.Interface
+	addonClient   addonv1beta1client.Interface
 	testFlags     *genericclioptionsclusteradm.ClusteradmFlags
 )
 
@@ -69,7 +69,7 @@ var _ = BeforeSuite(func() {
 	Expect(err).NotTo(HaveOccurred())
 	clusterClient, err = clusterv1client.NewForConfig(cfg)
 	Expect(err).NotTo(HaveOccurred())
-	addonClient, err = addonv1alpha1client.NewForConfig(cfg)
+	addonClient, err = addonv1beta1client.NewForConfig(cfg)
 	Expect(err).NotTo(HaveOccurred())
 
 	restConfig = cfg

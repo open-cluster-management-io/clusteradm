@@ -16,7 +16,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/rand"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 
-	addonapiv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
 	clusterapiv1 "open-cluster-management.io/api/cluster/v1"
 )
 
@@ -44,7 +44,7 @@ var _ = Describe("addon enable", func() {
 	AfterEach(func(ctx SpecContext) {
 		By("Delete cluster management add-on")
 		for _, addon := range addons {
-			err = addonClient.AddonV1alpha1().ClusterManagementAddOns().Delete(
+			err = addonClient.AddonV1beta1().ClusterManagementAddOns().Delete(
 				ctx, addon, metav1.DeleteOptions{})
 			if err != nil && !errors.IsNotFound(err) {
 				Expect(err).ToNot(HaveOccurred())
@@ -76,18 +76,18 @@ var _ = Describe("addon enable", func() {
 	assertCreatingClusterManagementAddOn := func(ctx SpecContext, cmaName string) {
 		By(fmt.Sprintf("Create %s ClusterManagementAddOn", cmaName))
 
-		cma := &addonapiv1alpha1.ClusterManagementAddOn{
+		cma := &addonv1beta1.ClusterManagementAddOn{
 			ObjectMeta: metav1.ObjectMeta{
 				Name: cmaName,
 			},
-			Spec: addonapiv1alpha1.ClusterManagementAddOnSpec{
-				InstallStrategy: addonapiv1alpha1.InstallStrategy{
-					Type: addonapiv1alpha1.AddonInstallStrategyManual,
+			Spec: addonv1beta1.ClusterManagementAddOnSpec{
+				InstallStrategy: addonv1beta1.InstallStrategy{
+					Type: addonv1beta1.AddonInstallStrategyManual,
 				},
 			},
 		}
 
-		_, err = addonClient.AddonV1alpha1().ClusterManagementAddOns().Create(
+		_, err = addonClient.AddonV1beta1().ClusterManagementAddOns().Create(
 			ctx, cma, metav1.CreateOptions{})
 		Expect(err).ToNot(HaveOccurred())
 	}
@@ -119,7 +119,7 @@ var _ = Describe("addon enable", func() {
 
 				for _, cluster := range clusters {
 					Eventually(
-						addonClient.AddonV1alpha1().ManagedClusterAddOns(cluster).Get,
+						addonClient.AddonV1beta1().ManagedClusterAddOns(cluster).Get,
 						eventuallyTimeout, eventuallyInterval,
 					).WithArguments(
 						ctx, addon, metav1.GetOptions{},
@@ -184,7 +184,7 @@ var _ = Describe("addon enable", func() {
 
 		AfterEach(func(ctx SpecContext) {
 			// Clean up AddOnDeploymentConfig
-			err := addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Delete(
+			err := addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Delete(
 				ctx, configName, metav1.DeleteOptions{})
 			if err != nil && !errors.IsNotFound(err) {
 				Expect(err).ToNot(HaveOccurred())
@@ -237,7 +237,7 @@ spec:
 			Expect(err).ToNot(HaveOccurred())
 
 			// Verify ManagedClusterAddOn was created with configs
-			mca, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(cluster1Name).Get(
+			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
 				ctx, "argocd", metav1.GetOptions{})
 			Expect(err).ToNot(HaveOccurred())
 			Expect(mca.Spec.Configs).To(HaveLen(1))
@@ -247,7 +247,7 @@ spec:
 			Expect(mca.Spec.Configs[0].Name).To(Equal(configName))
 
 			// Verify AddOnDeploymentConfig was created
-			adc, err := addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Get(
+			adc, err := addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Get(
 				ctx, configName, metav1.GetOptions{})
 			Expect(err).ToNot(HaveOccurred())
 			Expect(adc.Name).To(Equal(configName))
@@ -305,7 +305,7 @@ spec:
 			Expect(err).ToNot(HaveOccurred())
 
 			// Verify ManagedClusterAddOn was created with multiple configs
-			mca, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(cluster1Name).Get(
+			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
 				ctx, "governance-policy-framework", metav1.GetOptions{})
 			Expect(err).ToNot(HaveOccurred())
 			Expect(mca.Spec.Configs).To(HaveLen(2))
@@ -323,20 +323,20 @@ spec:
 			Expect(mca.Spec.Configs[1].Name).To(Equal(config2Name))
 
 			// Verify both AddOnDeploymentConfigs were created
-			_, err = addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Get(
+			_, err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Get(
 				ctx, config1Name, metav1.GetOptions{})
 			Expect(err).ToNot(HaveOccurred())
 
-			_, err = addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Get(
+			_, err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Get(
 				ctx, config2Name, metav1.GetOptions{})
 			Expect(err).ToNot(HaveOccurred())
 
 			// Clean up additional configs
-			err = addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Delete(
+			err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Delete(
 				ctx, config1Name, metav1.DeleteOptions{})
 			Expect(err).ToNot(HaveOccurred())
 
-			err = addonClient.AddonV1alpha1().AddOnDeploymentConfigs(configNamespace).Delete(
+			err = addonClient.AddonV1beta1().AddOnDeploymentConfigs(configNamespace).Delete(
 				ctx, config2Name, metav1.DeleteOptions{})
 			Expect(err).ToNot(HaveOccurred())
 		})
@@ -360,7 +360,7 @@ spec:
 			Expect(err).ToNot(HaveOccurred())
 
 			// Verify ManagedClusterAddOn was created without configs
-			mca, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(cluster1Name).Get(
+			mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(cluster1Name).Get(
 				ctx, "config-policy-controller", metav1.GetOptions{})
 			Expect(err).ToNot(HaveOccurred())
 			Expect(mca.Spec.Configs).To(BeNil())

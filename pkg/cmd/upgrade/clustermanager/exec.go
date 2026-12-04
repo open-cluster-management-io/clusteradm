@@ -85,7 +85,7 @@ func (o *Options) validate() (err error) {
 		return err
 	}
 
-	//TODO check desired version is greater then current version
+	// TODO check desired version is greater then current version
 
 	fmt.Fprint(o.Streams.Out, "clustermanager installed. starting upgrade\n")
 

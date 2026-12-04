@@ -204,8 +204,8 @@ func (o *Options) runWithClient(
 	clusterClient clusterclientset.Interface,
 	addonClient addonclientset.Interface,
 	addons []string,
-	clusters []string) error {
-
+	clusters []string,
+) error {
 	for _, clusterName := range clusters {
 		_, err := clusterClient.ClusterV1().ManagedClusters().Get(ctx,
 			clusterName,

@@ -89,7 +89,6 @@ func (o *Options) run(ctx context.Context) error {
 }
 
 func (o *Options) runWithClient(ctx context.Context) error {
-
 	r := reader.NewResourceReader(o.ClusteradmFlags.KubectlFactory, o.ClusteradmFlags.DryRun, o.Streams)
 
 	for _, addon := range o.values.HubAddons {

@@ -70,6 +70,5 @@ var _ = Describe("test clusteradm with bootstrap token", Label("join-hub-bootstr
 				"secrets \"bootstrap-token-*\" not found",
 			), "clusteradm get token error")
 		})
-
 	})
 })

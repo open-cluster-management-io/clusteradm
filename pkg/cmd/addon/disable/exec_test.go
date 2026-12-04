@@ -69,7 +69,6 @@ var _ = Describe("addon disable", func() {
 	}
 
 	Context("runWithClient", func() {
-
 		It("Should disable argocd ManagedClusterAddOn in ManagedCluster namespace successfully", func(ctx SpecContext) {
 			assertCreatingClusters(ctx, cluster1Name)
 

@@ -22,9 +22,11 @@ import (
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 )
 
-var testEnv *envtest.Environment
-var addonClient addonv1alpha1client.Interface
-var testFlags *genericclioptionsclusteradm.ClusteradmFlags
+var (
+	testEnv     *envtest.Environment
+	addonClient addonv1alpha1client.Interface
+	testFlags   *genericclioptionsclusteradm.ClusteradmFlags
+)
 
 func TestIntegrationCreateAddons(t *testing.T) {
 	RegisterFailHandler(Fail)

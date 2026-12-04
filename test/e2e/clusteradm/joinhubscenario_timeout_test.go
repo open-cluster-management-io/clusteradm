@@ -46,6 +46,5 @@ var _ = Describe("test clusteradm with timeout", Label("join-hub-timeout"), func
 			)
 			Expect(err).NotTo(HaveOccurred(), "clusteradm accept error")
 		})
-
 	})
 })

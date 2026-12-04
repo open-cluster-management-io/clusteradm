@@ -19,7 +19,6 @@ const (
 )
 
 func (o *Options) complete(_ *cobra.Command, args []string) (err error) {
-
 	if len(args) > 1 {
 		return fmt.Errorf("only one sample app name can be specified")
 	}
@@ -43,7 +42,6 @@ func (o *Options) Validate() (err error) {
 }
 
 func (o *Options) Run() (err error) {
-
 	restConfig, err := o.ClusteradmFlags.KubectlFactory.ToRESTConfig()
 	if err != nil {
 		return err
@@ -58,7 +56,6 @@ func (o *Options) Run() (err error) {
 }
 
 func (o *Options) runWithClient(_ clusterclientset.Interface, _ bool) error {
-
 	// Apply sample application manifest to hub cluster
 	err := o.deployApp()
 	if err != nil {

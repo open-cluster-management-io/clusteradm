@@ -17,7 +17,6 @@ import (
 )
 
 func (o *Options) complete(_ *cobra.Command, args []string) (err error) {
-
 	o.Clustersets = args
 
 	return nil
@@ -58,8 +57,8 @@ func (o *Options) run(ctx context.Context) (err error) {
 
 func (o *Options) runWithClient(ctx context.Context, clusterClient clusterclientset.Interface,
 	dryRun bool,
-	clusterset string) error {
-
+	clusterset string,
+) error {
 	// not allow to delete default clusterset
 	if clusterset == "default" {
 		fmt.Fprintf(o.Streams.Out, "Clusterset %s can not be deleted\n", clusterset)

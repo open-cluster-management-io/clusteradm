@@ -17,7 +17,6 @@ import (
 )
 
 var _ = Describe("addon create", func() {
-
 	var (
 		suffix string
 		err    error

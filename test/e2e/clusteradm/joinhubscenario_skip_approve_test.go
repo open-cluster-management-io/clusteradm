@@ -50,7 +50,7 @@ var _ = Describe("test clusteradm with manual bootstrap token", Label("join-hub-
 				Context:    new(e2e.Cluster().Hub().Context()),
 			}
 			r := reader.NewResourceReader(cmdutil.NewFactory(kubeConfigFlags), false, genericiooptions.IOStreams{Out: os.Stdout, ErrOut: os.Stderr})
-			var values = make(map[string]interface{})
+			values := make(map[string]interface{})
 			err = r.Apply(scenario.Files, values, files...)
 			Expect(err).To(BeNil())
 

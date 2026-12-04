@@ -97,7 +97,7 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 	// add repo
 	repoFile := h.settings.RepositoryConfig
 
-	//Ensure the file directory exists as it is required for file locking
+	// Ensure the file directory exists as it is required for file locking
 	err := os.MkdirAll(filepath.Dir(repoFile), os.ModePerm)
 	if err != nil && !os.IsExist(err) {
 		log.Fatal(err)
@@ -130,7 +130,7 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 		log.Fatal(err)
 	}
 
-	//if repo not exist, add it
+	// if repo not exist, add it
 	if !f.Has(repoName) {
 		c := repo.Entry{
 			Name: repoName,
@@ -149,7 +149,7 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 
 		f.Update(&c)
 
-		if err := f.WriteFile(repoFile, 0644); err != nil {
+		if err := f.WriteFile(repoFile, 0o644); err != nil {
 			log.Fatal(err)
 		}
 		fmt.Fprintf(h.streams.Out, "%q has been added to your repositories\n", repoName)

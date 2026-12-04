@@ -11,9 +11,9 @@ import (
 )
 
 type Options struct {
-	//ClusteradmFlags: The generic options from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic options from the clusteradm cli-runtime.
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
-	//A list of comma separated cluster names
+	// A list of comma separated cluster names
 	ClusterOption *genericclioptionsclusteradm.ClusterOption
 
 	workName string

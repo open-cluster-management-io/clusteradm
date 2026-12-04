@@ -16,10 +16,9 @@ import (
 )
 
 var _ = Describe("install hub-addon", func() {
-
 	// Map of Hub Addons to test, mapping the Hub Addon name to
 	// an array of deployment names to check for availability
-	var hubAddons = map[string][]string{
+	hubAddons := map[string][]string{
 		"governance-policy-framework": {
 			"governance-policy-propagator",
 			"governance-policy-addon-controller",
@@ -47,7 +46,6 @@ var _ = Describe("install hub-addon", func() {
 	})
 
 	Context("validate", func() {
-
 		It("Should not create any built-in add-on deployment(s) because it's not a valid add-on name", func() {
 			o := Options{
 				ClusteradmFlags: clusteradmFlags,
@@ -70,7 +68,6 @@ var _ = Describe("install hub-addon", func() {
 	})
 
 	Context("runWithClient - invalid configurations", func() {
-
 		It("Should not create any built-in add-on deployment(s) because it's not a valid add-on name", func(ctx SpecContext) {
 			o := Options{
 				ClusteradmFlags: clusteradmFlags,

@@ -12,7 +12,7 @@ import (
 )
 
 type Options struct {
-	//ClusteradmFlags: The generic optiosn from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic optiosn from the clusteradm cli-runtime.
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
 	Streams         genericiooptions.IOStreams
 	Client          *clusterv1beta1.ClusterV1beta1Client

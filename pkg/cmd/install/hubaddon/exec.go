@@ -120,7 +120,6 @@ func (o *Options) run(ctx context.Context) error {
 }
 
 func (o *Options) runWithClient() error {
-
 	r := reader.NewResourceReader(o.ClusteradmFlags.KubectlFactory, o.ClusteradmFlags.DryRun, o.Streams)
 
 	for _, addon := range o.values.HubAddons {
@@ -145,7 +144,7 @@ func (o *Options) runWithClient() error {
 	}
 
 	if len(o.outputFile) > 0 {
-		sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0755)
+		sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0o755)
 		if err != nil {
 			return err
 		}

@@ -30,34 +30,32 @@ type Values struct {
 	CreateNamespace bool
 }
 
-var (
-	AddonDeploymentFiles = map[string]AddonDeploymentFile{
-		PolicyFrameworkAddonName: {
-			ConfigFiles: []string{
-				"addon/policy/addon-controller_clusterrole.yaml",
-				"addon/policy/addon-controller_clusterrolebinding.yaml",
-				"addon/policy/addon-controller_role.yaml",
-				"addon/policy/addon-controller_rolebinding.yaml",
-				"addon/policy/addon-controller_serviceaccount.yaml",
-				"addon/policy/propagator_clusterrole.yaml",
-				"addon/policy/propagator_clusterrolebinding.yaml",
-				"addon/policy/propagator_role.yaml",
-				"addon/policy/propagator_rolebinding.yaml",
-				"addon/policy/propagator_serviceaccount.yaml",
-				"addon/policy/clustermanagementaddon_configpolicy.yaml",
-				"addon/policy/clustermanagementaddon_policyframework.yaml",
-			},
-			CRDFiles: []string{
-				"addon/policy/policy.open-cluster-management.io_placementbindings.yaml",
-				"addon/policy/policy.open-cluster-management.io_policies.yaml",
-				"addon/policy/policy.open-cluster-management.io_policyautomations.yaml",
-				"addon/policy/policy.open-cluster-management.io_policysets.yaml",
-				"addon/policy/crd_placementrule.yaml",
-			},
-			DeploymentFiles: []string{
-				"addon/policy/addon-controller_deployment.yaml",
-				"addon/policy/propagator_deployment.yaml",
-			},
+var AddonDeploymentFiles = map[string]AddonDeploymentFile{
+	PolicyFrameworkAddonName: {
+		ConfigFiles: []string{
+			"addon/policy/addon-controller_clusterrole.yaml",
+			"addon/policy/addon-controller_clusterrolebinding.yaml",
+			"addon/policy/addon-controller_role.yaml",
+			"addon/policy/addon-controller_rolebinding.yaml",
+			"addon/policy/addon-controller_serviceaccount.yaml",
+			"addon/policy/propagator_clusterrole.yaml",
+			"addon/policy/propagator_clusterrolebinding.yaml",
+			"addon/policy/propagator_role.yaml",
+			"addon/policy/propagator_rolebinding.yaml",
+			"addon/policy/propagator_serviceaccount.yaml",
+			"addon/policy/clustermanagementaddon_configpolicy.yaml",
+			"addon/policy/clustermanagementaddon_policyframework.yaml",
 		},
-	}
-)
+		CRDFiles: []string{
+			"addon/policy/policy.open-cluster-management.io_placementbindings.yaml",
+			"addon/policy/policy.open-cluster-management.io_policies.yaml",
+			"addon/policy/policy.open-cluster-management.io_policyautomations.yaml",
+			"addon/policy/policy.open-cluster-management.io_policysets.yaml",
+			"addon/policy/crd_placementrule.yaml",
+		},
+		DeploymentFiles: []string{
+			"addon/policy/addon-controller_deployment.yaml",
+			"addon/policy/propagator_deployment.yaml",
+		},
+	},
+}

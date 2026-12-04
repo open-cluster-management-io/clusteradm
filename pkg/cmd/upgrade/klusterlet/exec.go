@@ -82,7 +82,6 @@ func (o *Options) complete(cmd *cobra.Command, _ []string) (err error) {
 }
 
 func (o *Options) validate(ctx context.Context) error {
-
 	restConfig, err := o.ClusteradmFlags.KubectlFactory.ToRESTConfig()
 	if err != nil {
 		return err

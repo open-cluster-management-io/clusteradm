@@ -15,9 +15,7 @@ import (
 	testinghelper "open-cluster-management.io/clusteradm/pkg/helpers/testing"
 )
 
-var (
-	kubeconfigFilePath = "testdata/kubeconfig"
-)
+var kubeconfigFilePath = "testdata/kubeconfig"
 
 func Test_loadCurrentCluster(t *testing.T) {
 	type args struct {

@@ -403,7 +403,7 @@ func (o *Options) run(ctx context.Context) error {
 	}
 
 	if len(o.outputFile) > 0 {
-		sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0755)
+		sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0o755)
 		if err != nil {
 			return err
 		}
@@ -420,7 +420,6 @@ func (o *Options) run(ctx context.Context) error {
 		"    %s accept --clusters %s\n\n", helpers.GetExampleHeader(), o.klusterletChartConfig.Klusterlet.ClusterName)
 	fmt.Fprintln(o.Streams.Out, "This is not needed when the ManagedClusterAutoApproval feature is enabled")
 	return nil
-
 }
 
 func (o *Options) applyKlusterlet(ctx context.Context, r *reader.ResourceReader, operatorClient operatorclient.Interface, apiExtensionsClient apiextensionsclient.Interface) error {
@@ -564,7 +563,8 @@ func (o *Options) waitUntilManagedClusterIsCreated(ctx context.Context, timeout 
 
 // Wait until the klusterlet condition available=true, or timeout in $timeout seconds
 func waitUntilKlusterletConditionIsTrue(
-	ctx context.Context, w io.Writer, client operatorclient.Interface, timeout int64, klusterletName string) error {
+	ctx context.Context, w io.Writer, client operatorclient.Interface, timeout int64, klusterletName string,
+) error {
 	phase := &atomic.Value{}
 	phase.Store("")
 	klusterletSpinner := printer.NewSpinnerWithStatus(
@@ -628,7 +628,8 @@ func (o *Options) createExternalBootstrapConfig() clientcmdapiv1.Config {
 }
 
 func (o *Options) createClientcmdapiv1Config(externalClientUnSecure *kubernetes.Clientset,
-	bootstrapExternalConfigUnSecure clientcmdapiv1.Config) (*clientcmdapiv1.Config, error) {
+	bootstrapExternalConfigUnSecure clientcmdapiv1.Config,
+) (*clientcmdapiv1.Config, error) {
 	var err error
 	// set hub in cluster endpoint
 	if o.forceHubInClusterEndpointLookup {

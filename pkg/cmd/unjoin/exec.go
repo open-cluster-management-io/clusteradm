@@ -138,7 +138,6 @@ func (o *Options) run(ctx context.Context) error {
 
 	fmt.Fprintf(o.Streams.Out, "Applied resources have been deleted during the %s joined stage. The status of mcl %s will be unknown in the hub cluster.\n", o.clusterName, o.clusterName)
 	return nil
-
 }
 
 func (o *Options) getKlusterlet(ctx context.Context, _ kubernetes.Interface, klusterletClient klusterletclient.Interface) error {
@@ -204,7 +203,6 @@ func (o *Options) purgeKlusterlet(ctx context.Context, kubeClient kubernetes.Int
 	}
 
 	return nil
-
 }
 
 func purgeOperator(ctx context.Context, client kubernetes.Interface, extensionClient apiextensionsclient.Interface) error {
@@ -259,5 +257,4 @@ func WaitResourceToBeDelete(context context.Context, client klusterletclient.Int
 		return err
 	})
 	return errGet
-
 }

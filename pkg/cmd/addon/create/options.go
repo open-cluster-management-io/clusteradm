@@ -9,9 +9,9 @@ import (
 )
 
 type Options struct {
-	//ClusteradmFlags: The generic options from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic options from the clusteradm cli-runtime.
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
-	//Name is the addon name
+	// Name is the addon name
 	Name string
 
 	// version is the version of the addon
@@ -24,7 +24,7 @@ type Options struct {
 	// registration only supports clusterRoleBinding with cluster namespace
 	ClusterRoleBindingRef string
 
-	//Labels to add to created resources
+	// Labels to add to created resources
 	Labels []string
 
 	// PlacementRef is the namespace/name reference to a Placement resource

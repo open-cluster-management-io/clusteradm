@@ -11,7 +11,7 @@ import (
 )
 
 type Options struct {
-	//ClusteradmFlags: The generic options from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic options from the clusteradm cli-runtime.
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
 	ClusterOptions  *genericclioptionsclusteradm.ClusterOption
 	// A list of addon name to show

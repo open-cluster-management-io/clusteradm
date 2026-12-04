@@ -8,12 +8,12 @@ import (
 )
 
 type Options struct {
-	//ClusteradmFlags: The generic options from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic options from the clusteradm cli-runtime.
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
 	ClusterOptions  *genericclioptionsclusteradm.ClusterOption
-	//A list of comma separated addon names
+	// A list of comma separated addon names
 	Names []string
-	//The specified namespace for addon to disable
+	// The specified namespace for addon to disable
 	Namespace string
 
 	Streams genericiooptions.IOStreams

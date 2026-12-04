@@ -19,7 +19,6 @@ var _ = Describe("test clusteradm with bootstrap token in singleton mode", Label
 	})
 
 	Context("init cluster manager", func() {
-
 		It("should init multiple times with different flags", func(ctx SpecContext) {
 			By("init hub with bootstrap token")
 			err := e2e.Clusteradm().Init(

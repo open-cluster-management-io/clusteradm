@@ -18,13 +18,15 @@ import (
 	clusterv1client "open-cluster-management.io/api/client/cluster/clientset/versioned"
 )
 
-var testEnv *envtest.Environment
-var restConfig *rest.Config
-var kubeClient kubernetes.Interface
-var apiExtensionsClient apiextensionsclient.Interface
-var dynamicClient dynamic.Interface
-var clusterClient clusterv1client.Interface
-var addonClient addonv1alpha1client.Interface
+var (
+	testEnv             *envtest.Environment
+	restConfig          *rest.Config
+	kubeClient          kubernetes.Interface
+	apiExtensionsClient apiextensionsclient.Interface
+	dynamicClient       dynamic.Interface
+	clusterClient       clusterv1client.Interface
+	addonClient         addonv1alpha1client.Interface
+)
 
 func TestIntegrationEnableAddons(t *testing.T) {
 	RegisterFailHandler(Fail)

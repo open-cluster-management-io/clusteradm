@@ -55,6 +55,5 @@ var _ = Describe("test clusteradm with bootstrap token in singleton mode", Label
 			)
 			Expect(err).NotTo(HaveOccurred(), "clusteradm accept error")
 		})
-
 	})
 })

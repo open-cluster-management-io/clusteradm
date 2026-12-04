@@ -83,7 +83,8 @@ func NewSpinner(w io.Writer, suffix string, interval time.Duration) *spinner.Spi
 }
 
 func NewSpinnerWithStatus(
-	w io.Writer, suffix string, interval time.Duration, final string, statusFunc func() string) *spinner.Spinner {
+	w io.Writer, suffix string, interval time.Duration, final string, statusFunc func() string,
+) *spinner.Spinner {
 	s := NewSpinner(w, suffix, interval)
 	s.FinalMSG = final
 	s.PreUpdate = func(s *spinner.Spinner) {

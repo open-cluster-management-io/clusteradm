@@ -146,7 +146,7 @@ func (o *Options) installPolicyAddon(ctx context.Context) error {
 	fmt.Fprintf(o.Streams.Out, "Installing built-in %s add-on to the Hub cluster...\n", PolicyFrameworkAddonName)
 
 	if len(o.outputFile) > 0 {
-		sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0755)
+		sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0o755)
 		if err != nil {
 			return err
 		}

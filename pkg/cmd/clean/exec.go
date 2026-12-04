@@ -59,7 +59,7 @@ func (o *Options) Validate(ctx context.Context) error {
 }
 
 func (o *Options) Run(ctx context.Context) error {
-	//Clean ClusterManager CR resource firstly
+	// Clean ClusterManager CR resource firstly
 	f := o.ClusteradmFlags.KubectlFactory
 	config, err := f.ToRESTConfig()
 	if err != nil {
@@ -81,7 +81,7 @@ func (o *Options) Run(ctx context.Context) error {
 		return nil
 	}
 
-	//Clean other resources
+	// Clean other resources
 	kubeClient, apiExtensionsClient, _, err := helpers.GetClients(f)
 	if err != nil {
 		return err
@@ -114,6 +114,7 @@ func (o *Options) Run(ctx context.Context) error {
 
 	return nil
 }
+
 func WaitResourceToBeDelete(context context.Context, client clustermanagerclient.Interface, name string, b wait.Backoff) error {
 	errGet := retry.OnError(b, func(err error) bool {
 		return true
@@ -128,8 +129,8 @@ func WaitResourceToBeDelete(context context.Context, client clustermanagerclient
 		return err
 	})
 	return errGet
-
 }
+
 func IsClusterManagerExist(ctx context.Context, cilent clustermanagerclient.Interface) bool {
 	obj, err := cilent.OperatorV1().ClusterManagers().List(ctx, metav1.ListOptions{})
 	if err != nil {

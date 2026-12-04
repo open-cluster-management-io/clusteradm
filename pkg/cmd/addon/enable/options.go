@@ -8,21 +8,21 @@ import (
 )
 
 type Options struct {
-	//ClusteradmFlags: The generic options from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic options from the clusteradm cli-runtime.
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
 	// ClusterOptions is the option for setting clusters
 	ClusterOptions *genericclioptionsclusteradm.ClusterOption
-	//A list of comma separated addon names
+	// A list of comma separated addon names
 	Names []string
-	//The specified namespace for addon to install
+	// The specified namespace for addon to install
 	Namespace string
-	//The file to output the resources will be sent to the file.
+	// The file to output the resources will be sent to the file.
 	OutputFile string
-	//Annotations to add to the addon
+	// Annotations to add to the addon
 	Annotate []string
-	//Labels to add to the addon
+	// Labels to add to the addon
 	Labels []string
-	//The config file to load addon configurations from
+	// The config file to load addon configurations from
 	ConfigFile string
 	//
 	Streams genericiooptions.IOStreams

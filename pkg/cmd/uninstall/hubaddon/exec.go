@@ -84,7 +84,6 @@ func (o *Options) run(ctx context.Context) error {
 }
 
 func (o *Options) uninstallPolicy() error {
-
 	r := reader.NewResourceReader(o.ClusteradmFlags.KubectlFactory, o.ClusteradmFlags.DryRun, o.Streams)
 
 	files, ok := scenario.AddonDeploymentFiles[clusteradmhubaddoninstall.PolicyFrameworkAddonName]

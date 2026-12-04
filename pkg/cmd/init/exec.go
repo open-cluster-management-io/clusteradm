@@ -346,7 +346,7 @@ func (o *Options) run(ctx context.Context) error {
 		}
 
 		if len(o.outputJoinCommandFile) > 0 {
-			sh, err := os.OpenFile(o.outputJoinCommandFile, os.O_CREATE|os.O_WRONLY, 0755)
+			sh, err := os.OpenFile(o.outputJoinCommandFile, os.O_CREATE|os.O_WRONLY, 0o755)
 			if err != nil {
 				return err
 			}
@@ -360,7 +360,7 @@ func (o *Options) run(ctx context.Context) error {
 		}
 
 		if len(o.outputFile) > 0 {
-			sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0755)
+			sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0o755)
 			if err != nil {
 				return err
 			}
@@ -449,7 +449,7 @@ func (o *Options) deploySingletonControlplane(ctx context.Context, kubeClient ku
 		}
 		kubeconfigRaw := conf.Data["kubeconfig"]
 		kubeconfigfile := fmt.Sprintf("%s.kubeconfig", o.SingletonName)
-		if err := os.WriteFile(kubeconfigfile, kubeconfigRaw, 0600); err != nil {
+		if err := os.WriteFile(kubeconfigfile, kubeconfigRaw, 0o600); err != nil {
 			return err
 		}
 

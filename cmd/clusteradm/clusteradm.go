@@ -48,17 +48,16 @@ import (
 )
 
 func main() {
-	root :=
-		&cobra.Command{
-			Use: "clusteradm",
-			Long: ktemplates.LongDesc(`
+	root := &cobra.Command{
+		Use: "clusteradm",
+		Long: ktemplates.LongDesc(`
 			clusteradm controls the OCM control plane.
 			
 			Find more information at:
 				https://github.com/open-cluster-management-io/clusteradm/blob/main/README.md
 			`),
-			Run: runHelp,
-		}
+		Run: runHelp,
+	}
 
 	flags := root.PersistentFlags()
 	flags.SetNormalizeFunc(cliflag.WarnWordSepNormalizeFunc) // Warn for "_" flags
@@ -88,7 +87,7 @@ func main() {
 
 	root.AddCommand(cmdconfig.NewCmdConfig(kubeConfigFlags, clientcmd.NewDefaultPathOptions(), streams))
 	root.AddCommand(options.NewCmdOptions(streams.Out))
-	//addon plugin functionality: all `os.Args[0]-<binary>` in the $PATH will be available for plugin
+	// addon plugin functionality: all `os.Args[0]-<binary>` in the $PATH will be available for plugin
 	plugin.ValidPluginFilenamePrefixes = []string{os.Args[0]}
 	root.AddCommand(plugin.NewCmdPlugin(streams))
 

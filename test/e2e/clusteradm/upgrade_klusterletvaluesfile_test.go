@@ -17,7 +17,6 @@ import (
 )
 
 var _ = Describe("test clusteradm upgrade klusterlet with klusterlet values file", Ordered, Label("upgrade-klusterlet-klusterletvaluesfile"), func() {
-
 	BeforeAll(func(ctx SpecContext) {
 		By("reset e2e environment...")
 		err := e2e.ClearEnv(ctx)

@@ -32,12 +32,14 @@ const (
 	consistentlyInterval = 1  // seconds
 )
 
-var testEnv *envtest.Environment
-var restConfig *rest.Config
-var kubeClient kubernetes.Interface
-var clusterClient clusterv1client.Interface
-var addonClient addonv1alpha1client.Interface
-var testFlags *genericclioptionsclusteradm.ClusteradmFlags
+var (
+	testEnv       *envtest.Environment
+	restConfig    *rest.Config
+	kubeClient    kubernetes.Interface
+	clusterClient clusterv1client.Interface
+	addonClient   addonv1alpha1client.Interface
+	testFlags     *genericclioptionsclusteradm.ClusteradmFlags
+)
 
 func TestIntegrationEnableAddons(t *testing.T) {
 	RegisterFailHandler(Fail)

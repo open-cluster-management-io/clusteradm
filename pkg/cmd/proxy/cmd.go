@@ -12,7 +12,6 @@ import (
 
 // NewCmd provides a cobra command wrapping NewCmdImportCluster
 func NewCmd(clusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags, streams genericiooptions.IOStreams) *cobra.Command {
-
 	cmd := &cobra.Command{
 		Use:   "proxy",
 		Short: "helper commands for cluster-proxy addon",

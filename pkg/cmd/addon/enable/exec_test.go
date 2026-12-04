@@ -18,9 +18,8 @@ import (
 )
 
 var _ = Describe("addon enable", func() {
-
 	// Array of addons to check
-	var addons = []string{
+	addons := []string{
 		"argocd",
 		"governance-policy-framework",
 		"config-policy-controller",
@@ -158,7 +157,6 @@ var _ = Describe("addon enable", func() {
 			err := o.runWithClient(ctx, clusterClient, addonClient, addons, clusters)
 			Expect(err).To(HaveOccurred())
 		})
-
 	})
 
 	Context("addon enable with config file", func() {
@@ -385,5 +383,4 @@ spec:
 			Expect(err.Error()).To(ContainSubstring("failed to read config file"))
 		})
 	})
-
 })

@@ -43,7 +43,7 @@ func (o *Options) run(ctx context.Context) error {
 		return err
 	}
 
-	//if bootstrap token then read the token
+	// if bootstrap token then read the token
 	if o.useBootstrapToken {
 		token, err = helpers.GetBootstrapToken(ctx, kubeClient)
 		if err != nil {
@@ -52,7 +52,7 @@ func (o *Options) run(ctx context.Context) error {
 		return o.writeResult(token, restConfig.Host)
 	}
 
-	//read the token
+	// read the token
 	token, err = helpers.GetBootstrapTokenFromSA(ctx, kubeClient)
 	if err != nil {
 		return err

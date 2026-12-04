@@ -90,7 +90,6 @@ func WaitClustersDeleted(ctx context.Context, restcfg *rest.Config) error {
 		}
 		return false, nil
 	})
-
 	if err != nil {
 		return fmt.Errorf("not all clusters are deleted: %w; cluster list with their finalizers: %+v", err, namesToFinalizers)
 	}
@@ -122,7 +121,7 @@ func ValidateImagePullSecret(ctx context.Context, kubeClient kubernetes.Interfac
 
 func NewTestImagePullCredentialFile(fileName string) string {
 	data := `{"auths":{}}`
-	_ = os.WriteFile(fileName, []byte(data), 0600)
+	_ = os.WriteFile(fileName, []byte(data), 0o600)
 	return base64.StdEncoding.EncodeToString([]byte(data))
 }
 
@@ -159,14 +158,13 @@ func WaitClusterManagerApplied(ctx context.Context, operatorClient operatorclien
 		for _, d := range deployments.Items {
 			desiredReplicas := int32(1)
 			if d.Spec.Replicas != nil {
-				desiredReplicas = *(d.Spec.Replicas)
+				desiredReplicas = *d.Spec.Replicas
 			}
 			if desiredReplicas > d.Status.AvailableReplicas {
 				return fmt.Errorf("deployment %v is available", d.Name)
 			}
 		}
 		return nil
-
 	}, time.Second*60, time.Second*2).Should(Succeed())
 }
 

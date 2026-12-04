@@ -2,14 +2,13 @@
 package kubectl
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"os"
 	"os/exec"
 	"strings"
 	"sync/atomic"
-
-	"bufio"
 
 	"github.com/google/uuid"
 	"github.com/pkg/errors"
@@ -281,7 +280,7 @@ func genTmpKubeconfig(cluster string, msaToken string) (string, error) {
 	}
 
 	tmpFile := fmt.Sprintf("/tmp/%s-%s.kubeconfig", cluster, uuid.New().String())
-	if err := os.WriteFile(tmpFile, kubeconfigContent, 0644); err != nil {
+	if err := os.WriteFile(tmpFile, kubeconfigContent, 0o644); err != nil {
 		return "", err
 	}
 

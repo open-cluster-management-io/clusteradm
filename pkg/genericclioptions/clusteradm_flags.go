@@ -14,7 +14,7 @@ import (
 
 type ClusteradmFlags struct {
 	KubectlFactory cmdutil.Factory
-	//if set the resources will be sent to stdout instead of being applied
+	// if set the resources will be sent to stdout instead of being applied
 	DryRun  bool
 	Timeout int
 	Context string
@@ -72,6 +72,7 @@ func (f *ClusteradmFlags) ValidateHub() error {
 	}
 	return check.CheckForHub(client.Discovery())
 }
+
 func (f *ClusteradmFlags) ValidateManagedCluster() error {
 	client, err := f.buildClusterClientset()
 	if err != nil {

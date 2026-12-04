@@ -50,6 +50,7 @@ func (p *PrinterOption) WithTreeConverter(f func(runtime.Object, *TreePrinter) (
 	p.treeConverter = f
 	return p
 }
+
 func (p *PrinterOption) WithTableConverter(f func(runtime.Object) (*metav1.Table, error)) *PrinterOption {
 	p.tableConverter = f
 	return p

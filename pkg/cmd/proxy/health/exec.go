@@ -31,8 +31,8 @@ import (
 	konnectivity "sigs.k8s.io/apiserver-network-proxy/konnectivity-client/pkg/client"
 	proxyutil "sigs.k8s.io/apiserver-network-proxy/pkg/util"
 
-	addonv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
-	addonv1alpha1client "open-cluster-management.io/api/client/addon/clientset/versioned"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
+	addonv1beta1client "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterv1 "open-cluster-management.io/api/client/cluster/clientset/versioned/typed/cluster/v1"
 	proxyv1alpha1 "open-cluster-management.io/cluster-proxy/pkg/apis/proxy/v1alpha1"
 	"open-cluster-management.io/cluster-proxy/pkg/common"
@@ -75,12 +75,12 @@ func (o *Options) run(ctx context.Context, streams genericiooptions.IOStreams) e
 	if err != nil {
 		return errors.Wrapf(err, "failed loading hub cluster's client config")
 	}
-	addonClient, err := addonv1alpha1client.NewForConfig(hubRestConfig)
+	addonClient, err := addonv1beta1client.NewForConfig(hubRestConfig)
 	if err != nil {
 		return errors.Wrapf(err, "failed initializing addon api client")
 	}
 
-	_, err = addonClient.AddonV1alpha1().ClusterManagementAddOns().Get(
+	_, err = addonClient.AddonV1beta1().ClusterManagementAddOns().Get(
 		ctx,
 		"cluster-proxy",
 		metav1.GetOptions{})
@@ -227,11 +227,11 @@ func (o *Options) visit(
 	ctx context.Context,
 	w *writer,
 	hubRestConfig *rest.Config,
-	addonClient addonv1alpha1client.Interface,
+	addonClient addonv1beta1client.Interface,
 	dialFunc k8snet.DialFunc,
 	clusterName string) error {
 
-	addon, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(clusterName).
+	addon, err := addonClient.AddonV1beta1().ManagedClusterAddOns(clusterName).
 		Get(ctx, common.AddonName, metav1.GetOptions{})
 	installed := "True"
 	if err != nil {
@@ -241,7 +241,7 @@ func (o *Options) visit(
 		installed = "False"
 	}
 	addonAvailable := "False"
-	if meta.IsStatusConditionTrue(addon.Status.Conditions, addonv1alpha1.ManagedClusterAddOnConditionAvailable) {
+	if meta.IsStatusConditionTrue(addon.Status.Conditions, addonv1beta1.ManagedClusterAddOnConditionAvailable) {
 		addonAvailable = "True"
 	}
 

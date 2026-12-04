@@ -20,10 +20,15 @@ import (
 	"k8s.io/apimachinery/pkg/util/yaml"
 	"k8s.io/klog/v2"
 
-	addonv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
 	addonclientset "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
 	"open-cluster-management.io/clusteradm/pkg/helpers/parse"
+)
+
+const (
+	defaultAddonInstallNamespace  = "open-cluster-management-agent-addon"
+	addOnDeploymentConfigResource = "addondeploymentconfigs"
 )
 
 type ClusterAddonInfo struct {
@@ -35,7 +40,7 @@ type ClusterAddonInfo struct {
 
 // applyConfigFileAndBuildReferences reads the config file, applies the resources to the cluster,
 // and builds AddOnConfig references from the applied resources
-func applyConfigFileAndBuildReferences(o *Options) ([]addonv1alpha1.AddOnConfig, error) {
+func applyConfigFileAndBuildReferences(o *Options) ([]addonv1beta1.AddOnConfig, error) {
 	if o.ConfigFile == "" {
 		return nil, nil
 	}
@@ -74,7 +79,7 @@ func applyConfigFileAndBuildReferences(o *Options) ([]addonv1alpha1.AddOnConfig,
 	}
 
 	// Parse each applied resource to build AddOnConfig references
-	var configs []addonv1alpha1.AddOnConfig
+	var configs []addonv1beta1.AddOnConfig
 	restMapper, err := o.ClusteradmFlags.KubectlFactory.ToRESTMapper()
 	if err != nil {
 		return nil, fmt.Errorf("failed to get REST mapper: %w", err)
@@ -104,12 +109,12 @@ func applyConfigFileAndBuildReferences(o *Options) ([]addonv1alpha1.AddOnConfig,
 		}
 
 		// Build AddOnConfig
-		config := addonv1alpha1.AddOnConfig{
-			ConfigGroupResource: addonv1alpha1.ConfigGroupResource{
+		config := addonv1beta1.AddOnConfig{
+			ConfigGroupResource: addonv1beta1.ConfigGroupResource{
 				Group:    gvk.Group,
 				Resource: mapping.Resource.Resource,
 			},
-			ConfigReferent: addonv1alpha1.ConfigReferent{
+			ConfigReferent: addonv1beta1.ConfigReferent{
 				Namespace: obj.GetNamespace(),
 				Name:      obj.GetName(),
 			},
@@ -121,7 +126,7 @@ func applyConfigFileAndBuildReferences(o *Options) ([]addonv1alpha1.AddOnConfig,
 	return configs, nil
 }
 
-func NewClusterAddonInfo(cn string, o *Options, an string, configs []addonv1alpha1.AddOnConfig) (*addonv1alpha1.ManagedClusterAddOn, error) {
+func NewClusterAddonInfo(cn string, o *Options, an string, configs []addonv1beta1.AddOnConfig) (*addonv1beta1.ManagedClusterAddOn, error) {
 	// Parse provided annotations
 	annos := map[string]string{}
 	for _, annoString := range o.Annotate {
@@ -139,16 +144,21 @@ func NewClusterAddonInfo(cn string, o *Options, an string, configs []addonv1alph
 		return nil, err
 	}
 
-	return &addonv1alpha1.ManagedClusterAddOn{
+	// Helm-style addon-framework controllers still read this annotation.
+	// Addon-manager template add-ons ignore it and use AddOnDeploymentConfig.
+	if o.customInstallNamespace() {
+		annos[addonv1beta1.InstallNamespaceAnnotation] = o.Namespace
+	}
+
+	return &addonv1beta1.ManagedClusterAddOn{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:        an,
 			Namespace:   cn,
 			Annotations: annos,
 			Labels:      labels,
 		},
-		Spec: addonv1alpha1.ManagedClusterAddOnSpec{
-			InstallNamespace: o.Namespace,
-			Configs:          configs,
+		Spec: addonv1beta1.ManagedClusterAddOnSpec{
+			Configs: configs,
 		},
 	}, nil
 }
@@ -231,13 +241,26 @@ func (o *Options) runWithClient(
 		}
 
 		for _, clusterName := range clusters {
-			cai, err := NewClusterAddonInfo(clusterName, o, addon, configs)
+			clusterConfigs, ownedConfig, err := o.ensureInstallNamespaceConfig(ctx, addonClient, clusterName, addon, configs)
+			if err != nil {
+				return err
+			}
+			cai, err := NewClusterAddonInfo(clusterName, o, addon, clusterConfigs)
 			if err != nil {
 				return err
 			}
 			err = ApplyAddon(ctx, addonClient, cai)
 			if err != nil {
 				return err
+			}
+			if ownedConfig {
+				mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(clusterName).Get(ctx, addon, metav1.GetOptions{})
+				if err != nil {
+					return err
+				}
+				if err := setInstallNamespaceConfigOwner(ctx, addonClient, mca); err != nil {
+					return err
+				}
 			}
 
 			_, _ = fmt.Fprintf(o.Streams.Out, "Deploying %s add-on to namespaces %s of managed cluster: %s.\n",
@@ -248,10 +271,10 @@ func (o *Options) runWithClient(
 	return nil
 }
 
-func ApplyAddon(ctx context.Context, addonClient addonclientset.Interface, addon *addonv1alpha1.ManagedClusterAddOn) error {
-	originalAddon, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(addon.Namespace).Get(ctx, addon.Name, metav1.GetOptions{})
+func ApplyAddon(ctx context.Context, addonClient addonclientset.Interface, addon *addonv1beta1.ManagedClusterAddOn) error {
+	originalAddon, err := addonClient.AddonV1beta1().ManagedClusterAddOns(addon.Namespace).Get(ctx, addon.Name, metav1.GetOptions{})
 	if errors.IsNotFound(err) {
-		_, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(addon.Namespace).Create(ctx, addon, metav1.CreateOptions{})
+		_, err := addonClient.AddonV1beta1().ManagedClusterAddOns(addon.Namespace).Create(ctx, addon, metav1.CreateOptions{})
 		return err
 	}
 	if err != nil {
@@ -260,10 +283,171 @@ func ApplyAddon(ctx context.Context, addonClient addonclientset.Interface, addon
 
 	originalAddon.Annotations = addon.Annotations
 	originalAddon.Labels = addon.Labels
-	originalAddon.Spec.InstallNamespace = addon.Spec.InstallNamespace // nolint:staticcheck
 	if addon.Spec.Configs != nil {
 		originalAddon.Spec.Configs = addon.Spec.Configs
 	}
-	_, err = addonClient.AddonV1alpha1().ManagedClusterAddOns(addon.Namespace).Update(ctx, originalAddon, metav1.UpdateOptions{})
+	_, err = addonClient.AddonV1beta1().ManagedClusterAddOns(addon.Namespace).Update(ctx, originalAddon, metav1.UpdateOptions{})
 	return err
+}
+
+func (o *Options) customInstallNamespace() bool {
+	return o.Namespace != "" && o.Namespace != defaultAddonInstallNamespace
+}
+
+func installNamespaceConfigName(addonName string) string {
+	return addonName + "-deploy-config"
+}
+
+func isAddOnDeploymentConfig(config addonv1beta1.AddOnConfig) bool {
+	return config.Group == addonv1beta1.GroupName && config.Resource == addOnDeploymentConfigResource
+}
+
+// lastAddOnDeploymentConfig returns the last AddOnDeploymentConfig reference.
+// The addon manager uses the highest-index config of a given type.
+func lastAddOnDeploymentConfig(configs []addonv1beta1.AddOnConfig) (addonv1beta1.AddOnConfig, bool) {
+	var found addonv1beta1.AddOnConfig
+	ok := false
+	for _, config := range configs {
+		if isAddOnDeploymentConfig(config) {
+			found = config
+			ok = true
+		}
+	}
+	return found, ok
+}
+
+// ensureInstallNamespaceConfig publishes --namespace on the AddOnDeploymentConfig
+// the addon manager will use. A config from --config-file is updated in place so
+// a second object does not hide its other settings. The bool reports whether
+// clusteradm created the config and should own it.
+func (o *Options) ensureInstallNamespaceConfig(
+	ctx context.Context,
+	addonClient addonclientset.Interface,
+	clusterName, addonName string,
+	configs []addonv1beta1.AddOnConfig,
+) ([]addonv1beta1.AddOnConfig, bool, error) {
+	if !o.customInstallNamespace() {
+		return configs, false, nil
+	}
+
+	if ref, ok := lastAddOnDeploymentConfig(configs); ok {
+		if err := o.applyAgentInstallNamespace(ctx, addonClient, ref.Namespace, ref.Name, false); err != nil {
+			return nil, false, err
+		}
+		return configs, false, nil
+	}
+
+	name := installNamespaceConfigName(addonName)
+	if err := o.applyAgentInstallNamespace(ctx, addonClient, clusterName, name, true); err != nil {
+		return nil, false, err
+	}
+
+	configs = append(append([]addonv1beta1.AddOnConfig{}, configs...), addonv1beta1.AddOnConfig{
+		ConfigGroupResource: addonv1beta1.ConfigGroupResource{
+			Group:    addonv1beta1.GroupName,
+			Resource: addOnDeploymentConfigResource,
+		},
+		ConfigReferent: addonv1beta1.ConfigReferent{
+			Namespace: clusterName,
+			Name:      name,
+		},
+	})
+	return configs, true, nil
+}
+
+func (o *Options) applyAgentInstallNamespace(
+	ctx context.Context,
+	addonClient addonclientset.Interface,
+	namespace, name string,
+	createIfMissing bool,
+) error {
+	client := addonClient.AddonV1beta1().AddOnDeploymentConfigs(namespace)
+	existing, err := client.Get(ctx, name, metav1.GetOptions{})
+	if errors.IsNotFound(err) {
+		if !createIfMissing {
+			return fmt.Errorf("addondeploymentconfig %s/%s not found", namespace, name)
+		}
+		_, err = client.Create(ctx, &addonv1beta1.AddOnDeploymentConfig{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      name,
+				Namespace: namespace,
+			},
+			Spec: addonv1beta1.AddOnDeploymentConfigSpec{
+				AgentInstallNamespace: o.Namespace,
+			},
+		}, metav1.CreateOptions{})
+		if err == nil || !errors.IsAlreadyExists(err) {
+			if err != nil {
+				return fmt.Errorf("failed to create addondeploymentconfig %s/%s: %w", namespace, name, err)
+			}
+			return nil
+		}
+		existing, err = client.Get(ctx, name, metav1.GetOptions{})
+	}
+	if err != nil {
+		return fmt.Errorf("failed to get addondeploymentconfig %s/%s: %w", namespace, name, err)
+	}
+	if existing.Spec.AgentInstallNamespace == o.Namespace {
+		return nil
+	}
+	existing.Spec.AgentInstallNamespace = o.Namespace
+	if _, err := client.Update(ctx, existing, metav1.UpdateOptions{}); err != nil {
+		return fmt.Errorf("failed to update addondeploymentconfig %s/%s: %w", namespace, name, err)
+	}
+	return nil
+}
+
+// setInstallNamespaceConfigOwner points the config clusteradm created at the
+// ManagedClusterAddOn so deleting the add-on garbage-collects the config.
+// The reference is not a controller reference; the ClusterManagementAddOn owns the add-on.
+func setInstallNamespaceConfigOwner(
+	ctx context.Context,
+	addonClient addonclientset.Interface,
+	mca *addonv1beta1.ManagedClusterAddOn,
+) error {
+	name := installNamespaceConfigName(mca.Name)
+	client := addonClient.AddonV1beta1().AddOnDeploymentConfigs(mca.Namespace)
+	config, err := client.Get(ctx, name, metav1.GetOptions{})
+	if err != nil {
+		return fmt.Errorf("failed to get addondeploymentconfig %s/%s: %w", mca.Namespace, name, err)
+	}
+
+	ref := metav1.OwnerReference{
+		APIVersion: addonv1beta1.GroupVersion.String(),
+		Kind:       "ManagedClusterAddOn",
+		Name:       mca.Name,
+		UID:        mca.UID,
+	}
+	refs, changed := ownerRefsWith(config.OwnerReferences, ref)
+	if !changed {
+		return nil
+	}
+	config.OwnerReferences = refs
+	if _, err := client.Update(ctx, config, metav1.UpdateOptions{}); err != nil {
+		return fmt.Errorf("failed to set ownerRef on addondeploymentconfig %s/%s: %w", mca.Namespace, name, err)
+	}
+	return nil
+}
+
+func ownerRefsWith(existing []metav1.OwnerReference, ref metav1.OwnerReference) ([]metav1.OwnerReference, bool) {
+	refs := make([]metav1.OwnerReference, 0, len(existing)+1)
+	found := false
+	changed := false
+	for _, current := range existing {
+		if current.APIVersion == ref.APIVersion && current.Kind == ref.Kind && current.Name == ref.Name {
+			if current.UID == ref.UID {
+				found = true
+				refs = append(refs, current)
+				continue
+			}
+			changed = true
+			continue
+		}
+		refs = append(refs, current)
+	}
+	if !found {
+		refs = append(refs, ref)
+		changed = true
+	}
+	return refs, changed
 }

@@ -12,14 +12,14 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/cli-runtime/pkg/resource"
 
-	addonv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
 	addonclientset "open-cluster-management.io/api/client/addon/clientset/versioned"
 	workapiv1 "open-cluster-management.io/api/work/v1"
 
 	"open-cluster-management.io/clusteradm/pkg/helpers/parse"
 )
 
-func newAddonTemplate(o *Options) (*addonv1alpha1.AddOnTemplate, error) {
+func newAddonTemplate(o *Options) (*addonv1beta1.AddOnTemplate, error) {
 	manifests, err := o.readManifests()
 	if err != nil {
 		return nil, err
@@ -31,37 +31,37 @@ func newAddonTemplate(o *Options) (*addonv1alpha1.AddOnTemplate, error) {
 		return nil, err
 	}
 
-	addon := &addonv1alpha1.AddOnTemplate{
+	addon := &addonv1beta1.AddOnTemplate{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:   o.templateName(),
 			Labels: labels,
 		},
-		Spec: addonv1alpha1.AddOnTemplateSpec{
+		Spec: addonv1beta1.AddOnTemplateSpec{
 			AddonName: o.Name,
 			AgentSpec: workapiv1.ManifestWorkSpec{
 				Workload: workapiv1.ManifestsTemplate{
 					Manifests: manifests,
 				},
 			},
-			Registration: []addonv1alpha1.RegistrationSpec{},
+			Registration: []addonv1beta1.RegistrationSpec{},
 		},
 	}
 
 	if o.EnableHubRegistration {
-		addon.Spec.Registration = []addonv1alpha1.RegistrationSpec{
+		addon.Spec.Registration = []addonv1beta1.RegistrationSpec{
 			{
-				Type: addonv1alpha1.RegistrationTypeKubeClient,
-				KubeClient: &addonv1alpha1.KubeClientRegistrationConfig{
-					HubPermissions: []addonv1alpha1.HubPermissionConfig{},
+				Type: addonv1beta1.RegistrationTypeKubeClient,
+				KubeClient: &addonv1beta1.KubeClientRegistrationConfig{
+					HubPermissions: []addonv1beta1.HubPermissionConfig{},
 				},
 			},
 		}
 
 		if o.ClusterRoleBindingRef != "" {
 			addon.Spec.Registration[0].KubeClient.HubPermissions = append(addon.Spec.Registration[0].KubeClient.HubPermissions,
-				addonv1alpha1.HubPermissionConfig{
-					Type: addonv1alpha1.HubPermissionsBindingCurrentCluster,
-					CurrentCluster: &addonv1alpha1.CurrentClusterBindingConfig{
+				addonv1beta1.HubPermissionConfig{
+					Type: addonv1beta1.HubPermissionsBindingCurrentCluster,
+					CurrentCluster: &addonv1beta1.CurrentClusterBindingConfig{
 						ClusterRoleName: o.ClusterRoleBindingRef,
 					},
 				})
@@ -71,7 +71,7 @@ func newAddonTemplate(o *Options) (*addonv1alpha1.AddOnTemplate, error) {
 	return addon, nil
 }
 
-func newClusterManagementAddon(o *Options) (*addonv1alpha1.ClusterManagementAddOn, error) {
+func newClusterManagementAddon(o *Options) (*addonv1beta1.ClusterManagementAddOn, error) {
 	// Parse labels
 	labels, err := o.parseLabels()
 	if err != nil {
@@ -84,16 +84,16 @@ func newClusterManagementAddon(o *Options) (*addonv1alpha1.ClusterManagementAddO
 		return nil, err
 	}
 
-	installStrategy := addonv1alpha1.InstallStrategy{
-		Type: addonv1alpha1.AddonInstallStrategyManual,
+	installStrategy := addonv1beta1.InstallStrategy{
+		Type: addonv1beta1.AddonInstallStrategyManual,
 	}
 
 	// If placement-ref is provided, change install strategy to Placements
 	if placementNamespace != "" && placementName != "" {
-		installStrategy.Type = addonv1alpha1.AddonInstallStrategyPlacements
-		installStrategy.Placements = []addonv1alpha1.PlacementStrategy{
+		installStrategy.Type = addonv1beta1.AddonInstallStrategyPlacements
+		installStrategy.Placements = []addonv1beta1.PlacementStrategy{
 			{
-				PlacementRef: addonv1alpha1.PlacementRef{
+				PlacementRef: addonv1beta1.PlacementRef{
 					Namespace: placementNamespace,
 					Name:      placementName,
 				},
@@ -101,7 +101,7 @@ func newClusterManagementAddon(o *Options) (*addonv1alpha1.ClusterManagementAddO
 		}
 	}
 
-	cma := &addonv1alpha1.ClusterManagementAddOn{
+	cma := &addonv1beta1.ClusterManagementAddOn{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:   o.Name,
 			Labels: labels,
@@ -109,14 +109,14 @@ func newClusterManagementAddon(o *Options) (*addonv1alpha1.ClusterManagementAddO
 				"addon.open-cluster-management.io/lifecycle": "addon-manager",
 			},
 		},
-		Spec: addonv1alpha1.ClusterManagementAddOnSpec{
-			SupportedConfigs: []addonv1alpha1.ConfigMeta{
+		Spec: addonv1beta1.ClusterManagementAddOnSpec{
+			DefaultConfigs: []addonv1beta1.AddOnConfig{
 				{
-					ConfigGroupResource: addonv1alpha1.ConfigGroupResource{
-						Group:    addonv1alpha1.GroupVersion.Group,
+					ConfigGroupResource: addonv1beta1.ConfigGroupResource{
+						Group:    addonv1beta1.GroupVersion.Group,
 						Resource: "addontemplates",
 					},
-					DefaultConfig: &addonv1alpha1.ConfigReferent{
+					ConfigReferent: addonv1beta1.ConfigReferent{
 						Name: o.templateName(),
 					},
 				},
@@ -196,9 +196,9 @@ func (o *Options) applyCMA(ctx context.Context, addonClient addonclientset.Inter
 	}
 
 	// apply cma at first
-	originalCMA, err := addonClient.AddonV1alpha1().ClusterManagementAddOns().Get(ctx, o.Name, metav1.GetOptions{})
+	originalCMA, err := addonClient.AddonV1beta1().ClusterManagementAddOns().Get(ctx, o.Name, metav1.GetOptions{})
 	if errors.IsNotFound(err) {
-		_, err := addonClient.AddonV1alpha1().ClusterManagementAddOns().Create(ctx, cma, metav1.CreateOptions{})
+		_, err := addonClient.AddonV1beta1().ClusterManagementAddOns().Create(ctx, cma, metav1.CreateOptions{})
 		fmt.Fprintf(o.Streams.Out, "ClusterManagementAddon %s is created\n", o.Name)
 		return err
 	}
@@ -212,7 +212,7 @@ func (o *Options) applyCMA(ctx context.Context, addonClient addonclientset.Inter
 	}
 
 	cma.ResourceVersion = originalCMA.ResourceVersion
-	if _, err = addonClient.AddonV1alpha1().ClusterManagementAddOns().Update(ctx, cma, metav1.UpdateOptions{}); err != nil {
+	if _, err = addonClient.AddonV1beta1().ClusterManagementAddOns().Update(ctx, cma, metav1.UpdateOptions{}); err != nil {
 		return err
 	}
 
@@ -226,9 +226,9 @@ func (o *Options) applyTemplate(ctx context.Context, addonClient addonclientset.
 		return err
 	}
 
-	originalAddon, err := addonClient.AddonV1alpha1().AddOnTemplates().Get(ctx, o.templateName(), metav1.GetOptions{})
+	originalAddon, err := addonClient.AddonV1beta1().AddOnTemplates().Get(ctx, o.templateName(), metav1.GetOptions{})
 	if errors.IsNotFound(err) {
-		_, err := addonClient.AddonV1alpha1().AddOnTemplates().Create(ctx, addon, metav1.CreateOptions{})
+		_, err := addonClient.AddonV1beta1().AddOnTemplates().Create(ctx, addon, metav1.CreateOptions{})
 		fmt.Fprintf(o.Streams.Out, "AddonTemplate %s is created\n", addon.Name)
 		return err
 	}
@@ -242,7 +242,7 @@ func (o *Options) applyTemplate(ctx context.Context, addonClient addonclientset.
 	}
 
 	addon.ResourceVersion = originalAddon.ResourceVersion
-	if _, err = addonClient.AddonV1alpha1().AddOnTemplates().Update(ctx, addon, metav1.UpdateOptions{}); err != nil {
+	if _, err = addonClient.AddonV1beta1().AddOnTemplates().Update(ctx, addon, metav1.UpdateOptions{}); err != nil {
 		return err
 	}
 

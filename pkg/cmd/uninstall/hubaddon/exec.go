@@ -128,7 +128,7 @@ func (o *Options) checkExistingAddon(ctx context.Context, name string) error {
 		return err
 	}
 
-	addons, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(metav1.NamespaceAll).List(ctx, metav1.ListOptions{
+	addons, err := addonClient.AddonV1beta1().ManagedClusterAddOns(metav1.NamespaceAll).List(ctx, metav1.ListOptions{
 		FieldSelector: fmt.Sprintf("metadata.name=%s", name),
 	})
 	if err != nil {

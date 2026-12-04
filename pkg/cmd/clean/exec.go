@@ -8,23 +8,22 @@ import (
 	"log"
 	"time"
 
-	"k8s.io/apimachinery/pkg/api/meta"
-	"k8s.io/client-go/rest"
-
-	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
-	clusterapiv1 "open-cluster-management.io/api/cluster/v1"
-
 	"github.com/spf13/cobra"
 	apiextensionsclient "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	"k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	utilerrors "k8s.io/apimachinery/pkg/util/errors"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/util/retry"
 	"k8s.io/klog/v2"
 
+	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
 	clustermanagerclient "open-cluster-management.io/api/client/operator/clientset/versioned"
+	clusterapiv1 "open-cluster-management.io/api/cluster/v1"
+
 	"open-cluster-management.io/clusteradm/pkg/helpers"
 )
 

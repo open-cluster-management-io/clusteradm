@@ -5,11 +5,11 @@ package sampleapp
 import (
 	"fmt"
 
-	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
-	clusteradmhelpers "open-cluster-management.io/clusteradm/pkg/helpers"
-
 	"github.com/spf13/cobra"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
+
+	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
+	clusteradmhelpers "open-cluster-management.io/clusteradm/pkg/helpers"
 )
 
 var example = `

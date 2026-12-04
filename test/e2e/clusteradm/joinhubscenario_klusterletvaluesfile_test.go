@@ -10,8 +10,10 @@ import (
 	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
+
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
 	feature "open-cluster-management.io/api/feature"
+
 	"open-cluster-management.io/clusteradm/test/e2e/util"
 )
 

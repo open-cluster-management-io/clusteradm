@@ -10,8 +10,6 @@ import (
 	"os"
 	"strings"
 
-	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
-
 	"github.com/spf13/cobra"
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -23,7 +21,9 @@ import (
 	addonv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
 	addonclientset "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
+
 	"open-cluster-management.io/clusteradm/pkg/helpers/parse"
+	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
 )
 
 type ClusterAddonInfo struct {

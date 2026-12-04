@@ -9,6 +9,7 @@ import (
 	cmdutil "k8s.io/kubectl/pkg/cmd/util"
 
 	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
+
 	"open-cluster-management.io/clusteradm/pkg/helpers/check"
 )
 

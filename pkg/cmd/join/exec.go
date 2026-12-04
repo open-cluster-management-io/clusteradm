@@ -14,9 +14,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	gherrors "github.com/pkg/errors"
-
 	"github.com/ghodss/yaml"
+	gherrors "github.com/pkg/errors"
 	"github.com/spf13/cobra"
 	apiextensionsclient "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
@@ -35,6 +34,11 @@ import (
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
 	ocmfeature "open-cluster-management.io/api/feature"
 	operatorv1 "open-cluster-management.io/api/operator/v1"
+	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
+	"open-cluster-management.io/sdk-go/pkg/cloudevents/generic/options/cert"
+	sdkgrpc "open-cluster-management.io/sdk-go/pkg/cloudevents/generic/options/grpc"
+	sdkhelpers "open-cluster-management.io/sdk-go/pkg/helpers"
+
 	"open-cluster-management.io/clusteradm/pkg/cmd/join/preflight"
 	"open-cluster-management.io/clusteradm/pkg/config"
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
@@ -46,10 +50,6 @@ import (
 	"open-cluster-management.io/clusteradm/pkg/helpers/resourcerequirement"
 	"open-cluster-management.io/clusteradm/pkg/helpers/wait"
 	"open-cluster-management.io/clusteradm/pkg/version"
-	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
-	"open-cluster-management.io/sdk-go/pkg/cloudevents/generic/options/cert"
-	sdkgrpc "open-cluster-management.io/sdk-go/pkg/cloudevents/generic/options/grpc"
-	sdkhelpers "open-cluster-management.io/sdk-go/pkg/helpers"
 )
 
 const (

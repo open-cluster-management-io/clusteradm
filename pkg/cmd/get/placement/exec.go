@@ -14,6 +14,7 @@ import (
 
 	clusterv1beta1 "open-cluster-management.io/api/client/cluster/clientset/versioned/typed/cluster/v1beta1"
 	"open-cluster-management.io/api/cluster/v1beta1"
+
 	"open-cluster-management.io/clusteradm/pkg/helpers/printer"
 )
 

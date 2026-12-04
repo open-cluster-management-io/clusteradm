@@ -5,12 +5,12 @@ package sampleapp
 import (
 	"fmt"
 
-	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
-
 	"github.com/spf13/cobra"
 
 	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
+
 	"open-cluster-management.io/clusteradm/pkg/cmd/create/sampleapp/scenario"
+	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
 )
 
 const (

@@ -7,16 +7,15 @@ import (
 	"strings"
 	"time"
 
-	"open-cluster-management.io/clusteradm/test/e2e/util"
-
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-
 	rbacv1 "k8s.io/api/rbac/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+
+	"open-cluster-management.io/clusteradm/test/e2e/util"
 )
 
 var addonLabels = map[string]string{

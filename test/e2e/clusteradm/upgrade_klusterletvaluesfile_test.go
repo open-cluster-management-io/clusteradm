@@ -10,10 +10,12 @@ import (
 	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
+	logf "sigs.k8s.io/controller-runtime/pkg/log"
+
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
 	feature "open-cluster-management.io/api/feature"
+
 	"open-cluster-management.io/clusteradm/test/e2e/util"
-	logf "sigs.k8s.io/controller-runtime/pkg/log"
 )
 
 var _ = Describe("test clusteradm upgrade klusterlet with klusterlet values file", Ordered, Label("upgrade-klusterlet-klusterletvaluesfile"), func() {

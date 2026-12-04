@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"k8s.io/apimachinery/pkg/api/equality"
+
 	clusterv1beta1 "open-cluster-management.io/api/cluster/v1beta1"
 )
 

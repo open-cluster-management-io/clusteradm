@@ -13,6 +13,7 @@ import (
 
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
 	v1 "open-cluster-management.io/api/operator/v1"
+
 	"open-cluster-management.io/clusteradm/pkg/helpers/printer"
 )
 

@@ -4,8 +4,9 @@ package klusterlet
 import (
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 
-	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
+
+	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 )
 
 // Options is holding all the command-line options

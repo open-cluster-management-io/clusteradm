@@ -7,14 +7,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	utilerrors "k8s.io/apimachinery/pkg/util/errors"
-	"k8s.io/apimachinery/pkg/util/wait"
-
 	"github.com/spf13/cobra"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	utilerrors "k8s.io/apimachinery/pkg/util/errors"
+	"k8s.io/apimachinery/pkg/util/wait"
 
 	workclientset "open-cluster-management.io/api/client/work/clientset/versioned"
+
 	helperwait "open-cluster-management.io/clusteradm/pkg/helpers/wait"
 )
 

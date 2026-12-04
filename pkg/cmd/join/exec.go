@@ -14,9 +14,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	gherrors "github.com/pkg/errors"
-
 	"github.com/ghodss/yaml"
+	gherrors "github.com/pkg/errors"
 	"github.com/spf13/cobra"
 	apiextensionsclient "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
@@ -35,6 +34,11 @@ import (
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
 	ocmfeature "open-cluster-management.io/api/feature"
 	operatorv1 "open-cluster-management.io/api/operator/v1"
+	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
+	"open-cluster-management.io/sdk-go/pkg/cloudevents/generic/options/cert"
+	sdkgrpc "open-cluster-management.io/sdk-go/pkg/cloudevents/generic/options/grpc"
+	sdkhelpers "open-cluster-management.io/sdk-go/pkg/helpers"
+
 	"open-cluster-management.io/clusteradm/pkg/cmd/join/preflight"
 	"open-cluster-management.io/clusteradm/pkg/config"
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
@@ -46,10 +50,6 @@ import (
 	"open-cluster-management.io/clusteradm/pkg/helpers/resourcerequirement"
 	"open-cluster-management.io/clusteradm/pkg/helpers/wait"
 	"open-cluster-management.io/clusteradm/pkg/version"
-	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
-	"open-cluster-management.io/sdk-go/pkg/cloudevents/generic/options/cert"
-	sdkgrpc "open-cluster-management.io/sdk-go/pkg/cloudevents/generic/options/grpc"
-	sdkhelpers "open-cluster-management.io/sdk-go/pkg/helpers"
 )
 
 const (
@@ -403,7 +403,7 @@ func (o *Options) run(ctx context.Context) error {
 	}
 
 	if len(o.outputFile) > 0 {
-		sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0755)
+		sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0o755)
 		if err != nil {
 			return err
 		}
@@ -420,7 +420,6 @@ func (o *Options) run(ctx context.Context) error {
 		"    %s accept --clusters %s\n\n", helpers.GetExampleHeader(), o.klusterletChartConfig.Klusterlet.ClusterName)
 	fmt.Fprintln(o.Streams.Out, "This is not needed when the ManagedClusterAutoApproval feature is enabled")
 	return nil
-
 }
 
 func (o *Options) applyKlusterlet(ctx context.Context, r *reader.ResourceReader, operatorClient operatorclient.Interface, apiExtensionsClient apiextensionsclient.Interface) error {
@@ -564,7 +563,8 @@ func (o *Options) waitUntilManagedClusterIsCreated(ctx context.Context, timeout 
 
 // Wait until the klusterlet condition available=true, or timeout in $timeout seconds
 func waitUntilKlusterletConditionIsTrue(
-	ctx context.Context, w io.Writer, client operatorclient.Interface, timeout int64, klusterletName string) error {
+	ctx context.Context, w io.Writer, client operatorclient.Interface, timeout int64, klusterletName string,
+) error {
 	phase := &atomic.Value{}
 	phase.Store("")
 	klusterletSpinner := printer.NewSpinnerWithStatus(
@@ -628,7 +628,8 @@ func (o *Options) createExternalBootstrapConfig() clientcmdapiv1.Config {
 }
 
 func (o *Options) createClientcmdapiv1Config(externalClientUnSecure *kubernetes.Clientset,
-	bootstrapExternalConfigUnSecure clientcmdapiv1.Config) (*clientcmdapiv1.Config, error) {
+	bootstrapExternalConfigUnSecure clientcmdapiv1.Config,
+) (*clientcmdapiv1.Config, error) {
 	var err error
 	// set hub in cluster endpoint
 	if o.forceHubInClusterEndpointLookup {

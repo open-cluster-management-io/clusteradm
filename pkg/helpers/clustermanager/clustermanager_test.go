@@ -24,7 +24,7 @@ func TestMergeClusterManagerValues(t *testing.T) {
 				t.Helper()
 				p := filepath.Join(t.TempDir(), "cluster-manager-values.yaml")
 				content := "replicaCount: 2\nenableSyncLabels: true\n"
-				if err := os.WriteFile(p, []byte(content), 0644); err != nil {
+				if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
 					t.Fatalf("write values file: %v", err)
 				}
 				return p
@@ -55,7 +55,7 @@ func TestMergeClusterManagerValues(t *testing.T) {
 			prepare: func(t *testing.T) string {
 				t.Helper()
 				p := filepath.Join(t.TempDir(), "invalid-values.yaml")
-				if err := os.WriteFile(p, []byte("invalid: yaml: content: [unclosed"), 0644); err != nil {
+				if err := os.WriteFile(p, []byte("invalid: yaml: content: [unclosed"), 0o644); err != nil {
 					t.Fatalf("write invalid file: %v", err)
 				}
 				return p

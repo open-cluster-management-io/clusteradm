@@ -40,7 +40,6 @@ func (o *Options) validate(ctx context.Context) error {
 }
 
 func (o *Options) run(ctx context.Context) error {
-
 	kubeClient, err := o.ClusteradmFlags.KubectlFactory.KubernetesClientSet()
 	if err != nil {
 		return err
@@ -54,7 +53,7 @@ func (o *Options) run(ctx context.Context) error {
 }
 
 func (o *Options) deleteToken(ctx context.Context, kubeClient *kubernetes.Clientset) error {
-	//Delete bootstrap token bindings
+	// Delete bootstrap token bindings
 	err := kubeClient.RbacV1().ClusterRoleBindings().Delete(ctx, config.BootstrapClusterRoleBindingName, metav1.DeleteOptions{})
 	if err != nil && !errors.IsNotFound(err) {
 		return err
@@ -64,13 +63,13 @@ func (o *Options) deleteToken(ctx context.Context, kubeClient *kubernetes.Client
 		return err
 	}
 
-	//Delete Roles
+	// Delete Roles
 	err = kubeClient.RbacV1().ClusterRoles().Delete(ctx, config.BootstrapClusterRoleName, metav1.DeleteOptions{})
 	if err != nil && !errors.IsNotFound(err) {
 		return err
 	}
 
-	//Delete bootstrap token secret
+	// Delete bootstrap token secret
 	secret, err := helpers.GetBootstrapSecret(ctx, kubeClient)
 	if err == nil {
 		err = kubeClient.CoreV1().Secrets(secret.Namespace).Delete(ctx, secret.Name, metav1.DeleteOptions{})
@@ -81,12 +80,12 @@ func (o *Options) deleteToken(ctx context.Context, kubeClient *kubernetes.Client
 	if err != nil && !errors.IsNotFound(err) {
 		return err
 	}
-	//Delete service account
+	// Delete service account
 	err = kubeClient.CoreV1().ServiceAccounts(config.OpenClusterManagementNamespace).Delete(ctx, config.BootstrapSAName, metav1.DeleteOptions{})
 	if err != nil && !errors.IsNotFound(err) {
 		return err
 	}
-	//No need to delete the secret containing the token
-	//as it will be automatically deleted because the SA is deleted
+	// No need to delete the secret containing the token
+	// as it will be automatically deleted because the SA is deleted
 	return nil
 }

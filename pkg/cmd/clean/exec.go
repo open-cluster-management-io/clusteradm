@@ -8,23 +8,22 @@ import (
 	"log"
 	"time"
 
-	"k8s.io/apimachinery/pkg/api/meta"
-	"k8s.io/client-go/rest"
-
-	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
-	clusterapiv1 "open-cluster-management.io/api/cluster/v1"
-
 	"github.com/spf13/cobra"
 	apiextensionsclient "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	"k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	utilerrors "k8s.io/apimachinery/pkg/util/errors"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/util/retry"
 	"k8s.io/klog/v2"
 
+	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
 	clustermanagerclient "open-cluster-management.io/api/client/operator/clientset/versioned"
+	clusterapiv1 "open-cluster-management.io/api/cluster/v1"
+
 	"open-cluster-management.io/clusteradm/pkg/helpers"
 )
 
@@ -59,7 +58,7 @@ func (o *Options) Validate(ctx context.Context) error {
 }
 
 func (o *Options) Run(ctx context.Context) error {
-	//Clean ClusterManager CR resource firstly
+	// Clean ClusterManager CR resource firstly
 	f := o.ClusteradmFlags.KubectlFactory
 	config, err := f.ToRESTConfig()
 	if err != nil {
@@ -81,7 +80,7 @@ func (o *Options) Run(ctx context.Context) error {
 		return nil
 	}
 
-	//Clean other resources
+	// Clean other resources
 	kubeClient, apiExtensionsClient, _, err := helpers.GetClients(f)
 	if err != nil {
 		return err
@@ -114,6 +113,7 @@ func (o *Options) Run(ctx context.Context) error {
 
 	return nil
 }
+
 func WaitResourceToBeDelete(context context.Context, client clustermanagerclient.Interface, name string, b wait.Backoff) error {
 	errGet := retry.OnError(b, func(err error) bool {
 		return true
@@ -128,8 +128,8 @@ func WaitResourceToBeDelete(context context.Context, client clustermanagerclient
 		return err
 	})
 	return errGet
-
 }
+
 func IsClusterManagerExist(ctx context.Context, cilent clustermanagerclient.Interface) bool {
 	obj, err := cilent.OperatorV1().ClusterManagers().List(ctx, metav1.ListOptions{})
 	if err != nil {

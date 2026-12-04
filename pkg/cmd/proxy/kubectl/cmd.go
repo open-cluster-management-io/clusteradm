@@ -2,14 +2,13 @@
 package kubectl
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"os"
 	"os/exec"
 	"strings"
 	"sync/atomic"
-
-	"bufio"
 
 	"github.com/google/uuid"
 	"github.com/pkg/errors"
@@ -29,9 +28,10 @@ import (
 	"open-cluster-management.io/cluster-proxy/pkg/common"
 	clusterproxyclient "open-cluster-management.io/cluster-proxy/pkg/generated/clientset/versioned"
 	"open-cluster-management.io/cluster-proxy/pkg/util"
+	msaclientset "open-cluster-management.io/managed-serviceaccount/pkg/generated/clientset/versioned"
+
 	"open-cluster-management.io/clusteradm/pkg/config"
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
-	msaclientset "open-cluster-management.io/managed-serviceaccount/pkg/generated/clientset/versioned"
 )
 
 func NewCmd(clusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags, streams genericiooptions.IOStreams) *cobra.Command {
@@ -281,7 +281,7 @@ func genTmpKubeconfig(cluster string, msaToken string) (string, error) {
 	}
 
 	tmpFile := fmt.Sprintf("/tmp/%s-%s.kubeconfig", cluster, uuid.New().String())
-	if err := os.WriteFile(tmpFile, kubeconfigContent, 0644); err != nil {
+	if err := os.WriteFile(tmpFile, kubeconfigContent, 0o644); err != nil {
 		return "", err
 	}
 

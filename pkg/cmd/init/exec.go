@@ -7,19 +7,20 @@ import (
 	"os"
 	"time"
 
-	"k8s.io/apimachinery/pkg/util/sets"
-
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/util/retry"
 	"k8s.io/klog/v2"
 
 	ocmfeature "open-cluster-management.io/api/feature"
 	operatorv1 "open-cluster-management.io/api/operator/v1"
+	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
+
 	"open-cluster-management.io/clusteradm/pkg/cmd/init/preflight"
 	"open-cluster-management.io/clusteradm/pkg/config"
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
@@ -32,7 +33,6 @@ import (
 	"open-cluster-management.io/clusteradm/pkg/helpers/resourcerequirement"
 	helperwait "open-cluster-management.io/clusteradm/pkg/helpers/wait"
 	"open-cluster-management.io/clusteradm/pkg/version"
-	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
 )
 
 var (
@@ -347,7 +347,7 @@ func (o *Options) run(ctx context.Context) error {
 		}
 
 		if len(o.outputJoinCommandFile) > 0 {
-			sh, err := os.OpenFile(o.outputJoinCommandFile, os.O_CREATE|os.O_WRONLY, 0755)
+			sh, err := os.OpenFile(o.outputJoinCommandFile, os.O_CREATE|os.O_WRONLY, 0o755)
 			if err != nil {
 				return err
 			}
@@ -361,7 +361,7 @@ func (o *Options) run(ctx context.Context) error {
 		}
 
 		if len(o.outputFile) > 0 {
-			sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0755)
+			sh, err := os.OpenFile(o.outputFile, os.O_CREATE|os.O_WRONLY, 0o755)
 			if err != nil {
 				return err
 			}
@@ -450,7 +450,7 @@ func (o *Options) deploySingletonControlplane(ctx context.Context, kubeClient ku
 		}
 		kubeconfigRaw := conf.Data["kubeconfig"]
 		kubeconfigfile := fmt.Sprintf("%s.kubeconfig", o.SingletonName)
-		if err := os.WriteFile(kubeconfigfile, kubeconfigRaw, 0600); err != nil {
+		if err := os.WriteFile(kubeconfigfile, kubeconfigRaw, 0o600); err != nil {
 			return err
 		}
 

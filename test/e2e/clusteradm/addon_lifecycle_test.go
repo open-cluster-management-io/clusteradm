@@ -7,16 +7,15 @@ import (
 	"strings"
 	"time"
 
-	"open-cluster-management.io/clusteradm/test/e2e/util"
-
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
-
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	rbacv1 "k8s.io/api/rbac/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+
+	"open-cluster-management.io/clusteradm/test/e2e/util"
 )
 
 var addonLabels = map[string]string{
@@ -24,28 +23,28 @@ var addonLabels = map[string]string{
 	"foo":                        "bar",
 }
 
-var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon-create"), func() {
-	ginkgo.BeforeEach(func(ctx ginkgo.SpecContext) {
-		ginkgo.By("clear e2e environment...")
+var _ = Describe("test clusteradm with addon create", Label("addon-create"), func() {
+	BeforeEach(func(ctx SpecContext) {
+		By("clear e2e environment...")
 		err := e2e.ClearEnv(ctx)
-		gomega.Expect(err).NotTo(gomega.HaveOccurred())
+		Expect(err).NotTo(HaveOccurred())
 	})
 
-	ginkgo.Context("create template type addon", func() {
+	Context("create template type addon", func() {
 		var err error
 
-		ginkgo.It("should managedclusters join and accepted successfully", func(ctx ginkgo.SpecContext) {
-			ginkgo.By("init hub with bootstrap token")
+		It("should managedclusters join and accepted successfully", func(ctx SpecContext) {
+			By("init hub with bootstrap token")
 			clusterAdm := e2e.Clusteradm()
 			err = clusterAdm.Init(
 				"--use-bootstrap-token",
 				"--context", e2e.Cluster().Hub().Context(),
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm init error")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm init error")
 
 			util.WaitClusterManagerApplied(ctx, operatorClient, e2e)
 
-			ginkgo.By("managedcluster1 join hub")
+			By("managedcluster1 join hub")
 			err = e2e.Clusteradm().Join(
 				"--context", e2e.Cluster().ManagedCluster1().Context(),
 				"--hub-token", clusterAdm.Result().Token(), "--hub-apiserver", clusterAdm.Result().Host(),
@@ -54,17 +53,17 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 				"--force-internal-endpoint-lookup",
 				"--singleton",
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "managedcluster1 join error")
+			Expect(err).NotTo(HaveOccurred(), "managedcluster1 join error")
 
-			ginkgo.By("hub accept managedcluster1")
+			By("hub accept managedcluster1")
 			err = e2e.Clusteradm().Accept(
 				"--clusters", e2e.Cluster().ManagedCluster1().Name(),
 				"--wait",
 				"--context", e2e.Cluster().Hub().Context(),
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm accept error")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm accept error")
 
-			ginkgo.By("create configmap-reader clusterrole")
+			By("create configmap-reader clusterrole")
 			_, err = kubeClient.RbacV1().ClusterRoles().Create(ctx, &rbacv1.ClusterRole{
 				ObjectMeta: metav1.ObjectMeta{
 					Name: "configmap-reader",
@@ -78,7 +77,7 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 				},
 			}, metav1.CreateOptions{})
 			if !errors.IsAlreadyExists(err) {
-				gomega.Expect(err).NotTo(gomega.HaveOccurred(), "create configmap-reader clusterrole error")
+				Expect(err).NotTo(HaveOccurred(), "create configmap-reader clusterrole error")
 			}
 
 			var pairs []string
@@ -87,7 +86,7 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 			}
 			labelsString := strings.Join(pairs, ",")
 
-			ginkgo.By("hub create addon")
+			By("hub create addon")
 			err = e2e.Clusteradm().Addon(
 				"create",
 				"test-nginx",
@@ -99,9 +98,9 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 				"--labels",
 				labelsString,
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred())
+			Expect(err).NotTo(HaveOccurred())
 
-			gomega.Eventually(func() error {
+			Eventually(func() error {
 				cma, err := addonClient.AddonV1alpha1().ClusterManagementAddOns().Get(
 					ctx, "test-nginx", metav1.GetOptions{})
 				if err != nil {
@@ -121,9 +120,9 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 				}
 
 				return nil
-			}, 120*time.Second, 1*time.Second).ShouldNot(gomega.HaveOccurred())
+			}, 120*time.Second, 1*time.Second).ShouldNot(HaveOccurred())
 
-			ginkgo.By("hub enable addon")
+			By("hub enable addon")
 			err = e2e.Clusteradm().Addon(
 				"enable",
 				"test-nginx",
@@ -134,9 +133,9 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 				"--labels",
 				labelsString,
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred())
+			Expect(err).NotTo(HaveOccurred())
 
-			gomega.Eventually(func() error {
+			Eventually(func() error {
 				mca, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(e2e.Cluster().ManagedCluster1().Name()).Get(
 					ctx, "test-nginx", metav1.GetOptions{})
 				if err != nil {
@@ -150,9 +149,9 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 					return nil
 				}
 				return fmt.Errorf("addon is not available: %v", mca.Status.Conditions)
-			}, 300*time.Second, 1*time.Second).ShouldNot(gomega.HaveOccurred())
+			}, 300*time.Second, 1*time.Second).ShouldNot(HaveOccurred())
 
-			ginkgo.By("hub disable addon")
+			By("hub disable addon")
 			err = e2e.Clusteradm().Addon(
 				"disable",
 				"test-nginx",
@@ -161,12 +160,12 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 				"--clusters",
 				e2e.Cluster().ManagedCluster1().Name(),
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred())
+			Expect(err).NotTo(HaveOccurred())
 
 			// check the addon was deleted, otherwise the next test CleanEnv may fail due to
 			// the applied manifest work is not deleted
-			ginkgo.By("check the addon was deleted")
-			gomega.Eventually(func() error {
+			By("check the addon was deleted")
+			Eventually(func() error {
 				mws, err := dynamicClient.Resource(schema.GroupVersionResource{
 					Group:    "work.open-cluster-management.io",
 					Version:  "v1",
@@ -182,7 +181,7 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 					return nil
 				}
 				return fmt.Errorf("addon test-nginx manifestwork is not deleted yet")
-			}, 60*time.Second, 1*time.Second).ShouldNot(gomega.HaveOccurred())
+			}, 60*time.Second, 1*time.Second).ShouldNot(HaveOccurred())
 		})
 	})
 })

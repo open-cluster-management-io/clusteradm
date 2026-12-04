@@ -9,7 +9,7 @@ import (
 )
 
 type Options struct {
-	//ClusteradmFlags: The generic optiosn from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic optiosn from the clusteradm cli-runtime.
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
 
 	//
@@ -18,7 +18,7 @@ type Options struct {
 	// The base name for the resources created for this sample app
 	SampleAppName string
 
-	//The file to output the resources will be sent to the file.
+	// The file to output the resources will be sent to the file.
 	OutputFile string
 }
 

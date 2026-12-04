@@ -38,6 +38,7 @@ import (
 	"open-cluster-management.io/cluster-proxy/pkg/common"
 	"open-cluster-management.io/cluster-proxy/pkg/generated/clientset/versioned"
 	"open-cluster-management.io/cluster-proxy/pkg/util"
+
 	"open-cluster-management.io/clusteradm/pkg/config"
 )
 
@@ -70,7 +71,6 @@ func (o *Options) validate() error {
 }
 
 func (o *Options) run(ctx context.Context, streams genericiooptions.IOStreams) error {
-
 	hubRestConfig, err := o.ClusteradmFlags.KubectlFactory.ToRESTConfig()
 	if err != nil {
 		return errors.Wrapf(err, "failed loading hub cluster's client config")
@@ -220,7 +220,6 @@ func (o *Options) getKonnectivityTLSConfig(ctx context.Context, proxyConfig *pro
 		return nil, errors.Wrapf(err, "failed building TLS config from secret")
 	}
 	return tlsCfg, nil
-
 }
 
 func (o *Options) visit(
@@ -229,8 +228,8 @@ func (o *Options) visit(
 	hubRestConfig *rest.Config,
 	addonClient addonv1alpha1client.Interface,
 	dialFunc k8snet.DialFunc,
-	clusterName string) error {
-
+	clusterName string,
+) error {
 	addon, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(clusterName).
 		Get(ctx, common.AddonName, metav1.GetOptions{})
 	installed := "True"

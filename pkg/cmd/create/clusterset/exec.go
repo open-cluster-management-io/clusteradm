@@ -53,8 +53,8 @@ func (o *Options) runWithClient(
 	ctx context.Context,
 	clusterClient clusterclientset.Interface,
 	dryRun bool,
-	clusterset string) error {
-
+	clusterset string,
+) error {
 	_, err := clusterClient.ClusterV1beta2().ManagedClusterSets().Get(ctx, clusterset, metav1.GetOptions{})
 	if err == nil {
 		fmt.Fprintf(o.Streams.Out, "Clusterset %s is already created\n", clusterset)

@@ -9,8 +9,10 @@ import (
 	operatorv1 "open-cluster-management.io/api/operator/v1"
 )
 
-var HubMutableFeatureGate = featuregate.NewFeatureGate()
-var SpokeMutableFeatureGate = featuregate.NewFeatureGate()
+var (
+	HubMutableFeatureGate   = featuregate.NewFeatureGate()
+	SpokeMutableFeatureGate = featuregate.NewFeatureGate()
+)
 
 func init() {
 	utilruntime.Must(HubMutableFeatureGate.Add(ocmfeature.DefaultHubWorkFeatureGates))

@@ -27,7 +27,6 @@ func PrepareE2eEnvironment(version string) (*TestE2eConfig, error) {
 
 // initE2E get environment variables and init e2e environment.
 func initE2E(version string) (*TestE2eConfig, error) {
-
 	pwd, err := os.Getwd()
 	if err != nil {
 		return nil, err

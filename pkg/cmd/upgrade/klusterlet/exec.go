@@ -11,6 +11,7 @@ import (
 	"k8s.io/klog/v2"
 
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
+	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
 
 	"open-cluster-management.io/clusteradm/pkg/config"
 	"open-cluster-management.io/clusteradm/pkg/helpers"
@@ -18,7 +19,6 @@ import (
 	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
 	"open-cluster-management.io/clusteradm/pkg/helpers/wait"
 	"open-cluster-management.io/clusteradm/pkg/version"
-	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
 )
 
 func (o *Options) complete(cmd *cobra.Command, _ []string) (err error) {
@@ -82,7 +82,6 @@ func (o *Options) complete(cmd *cobra.Command, _ []string) (err error) {
 }
 
 func (o *Options) validate(ctx context.Context) error {
-
 	restConfig, err := o.ClusteradmFlags.KubectlFactory.ToRESTConfig()
 	if err != nil {
 		return err

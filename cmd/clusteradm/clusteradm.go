@@ -9,25 +9,21 @@ import (
 	"os/signal"
 	"syscall"
 
+	// Import all Kubernetes client auth plugins (e.g. Azure, GCP, OIDC, etc.)
+	// to ensure that exec-entrypoint and run can make use of them.
 	"github.com/spf13/cobra"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
+	_ "k8s.io/client-go/plugin/pkg/client/auth"
 	_ "k8s.io/client-go/plugin/pkg/client/auth/oidc"
 	"k8s.io/client-go/tools/clientcmd"
 	cliflag "k8s.io/component-base/cli/flag"
 	"k8s.io/klog/v2"
-
 	cmdconfig "k8s.io/kubectl/pkg/cmd/config"
 	"k8s.io/kubectl/pkg/cmd/options"
 	"k8s.io/kubectl/pkg/cmd/plugin"
 	cmdutil "k8s.io/kubectl/pkg/cmd/util"
 	ktemplates "k8s.io/kubectl/pkg/util/templates"
-
-	// Import all Kubernetes client auth plugins (e.g. Azure, GCP, OIDC, etc.)
-	// to ensure that exec-entrypoint and run can make use of them.
-	_ "k8s.io/client-go/plugin/pkg/client/auth"
-
-	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 
 	// commands
 	acceptclusters "open-cluster-management.io/clusteradm/pkg/cmd/accept"
@@ -45,20 +41,20 @@ import (
 	"open-cluster-management.io/clusteradm/pkg/cmd/unjoin"
 	"open-cluster-management.io/clusteradm/pkg/cmd/upgrade"
 	"open-cluster-management.io/clusteradm/pkg/cmd/version"
+	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 )
 
 func main() {
-	root :=
-		&cobra.Command{
-			Use: "clusteradm",
-			Long: ktemplates.LongDesc(`
+	root := &cobra.Command{
+		Use: "clusteradm",
+		Long: ktemplates.LongDesc(`
 			clusteradm controls the OCM control plane.
 			
 			Find more information at:
 				https://github.com/open-cluster-management-io/clusteradm/blob/main/README.md
 			`),
-			Run: runHelp,
-		}
+		Run: runHelp,
+	}
 
 	flags := root.PersistentFlags()
 	flags.SetNormalizeFunc(cliflag.WarnWordSepNormalizeFunc) // Warn for "_" flags
@@ -88,7 +84,7 @@ func main() {
 
 	root.AddCommand(cmdconfig.NewCmdConfig(kubeConfigFlags, clientcmd.NewDefaultPathOptions(), streams))
 	root.AddCommand(options.NewCmdOptions(streams.Out))
-	//addon plugin functionality: all `os.Args[0]-<binary>` in the $PATH will be available for plugin
+	// addon plugin functionality: all `os.Args[0]-<binary>` in the $PATH will be available for plugin
 	plugin.ValidPluginFilenamePrefixes = []string{os.Args[0]}
 	root.AddCommand(plugin.NewCmdPlugin(streams))
 

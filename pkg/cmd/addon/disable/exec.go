@@ -16,6 +16,7 @@ import (
 
 	addonclient "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterclientset "open-cluster-management.io/api/client/cluster/clientset/versioned"
+
 	"open-cluster-management.io/clusteradm/pkg/helpers"
 )
 
@@ -26,7 +27,6 @@ func (o *Options) complete(_ *cobra.Command, _ []string) error {
 }
 
 func (o *Options) Validate() error {
-
 	if err := o.ClusteradmFlags.ValidateHub(); err != nil {
 		return err
 	}
@@ -93,8 +93,8 @@ func (o *Options) runWithClient(
 	_ dynamic.Interface,
 	_ bool,
 	addons []string,
-	clusters []string) error {
-
+	clusters []string,
+) error {
 	for _, clusterName := range clusters {
 		_, err := clusterClient.ClusterV1().ManagedClusters().Get(ctx,
 			clusterName,

@@ -5,9 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
-
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	apiextensionsclient "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
@@ -18,21 +17,23 @@ import (
 	clusterv1client "open-cluster-management.io/api/client/cluster/clientset/versioned"
 )
 
-var testEnv *envtest.Environment
-var restConfig *rest.Config
-var kubeClient kubernetes.Interface
-var apiExtensionsClient apiextensionsclient.Interface
-var dynamicClient dynamic.Interface
-var clusterClient clusterv1client.Interface
-var addonClient addonv1alpha1client.Interface
+var (
+	testEnv             *envtest.Environment
+	restConfig          *rest.Config
+	kubeClient          kubernetes.Interface
+	apiExtensionsClient apiextensionsclient.Interface
+	dynamicClient       dynamic.Interface
+	clusterClient       clusterv1client.Interface
+	addonClient         addonv1alpha1client.Interface
+)
 
 func TestIntegrationEnableAddons(t *testing.T) {
-	gomega.RegisterFailHandler(ginkgo.Fail)
-	ginkgo.RunSpecs(t, "Integration Disable Addons Suite")
+	RegisterFailHandler(Fail)
+	RunSpecs(t, "Integration Disable Addons Suite")
 }
 
-var _ = ginkgo.BeforeSuite(func() {
-	ginkgo.By("bootstrapping test environment")
+var _ = BeforeSuite(func() {
+	By("bootstrapping test environment")
 
 	// start a kube-apiserver
 	testEnv = &envtest.Environment{
@@ -44,26 +45,26 @@ var _ = ginkgo.BeforeSuite(func() {
 	}
 
 	cfg, err := testEnv.Start()
-	gomega.Expect(err).ToNot(gomega.HaveOccurred())
-	gomega.Expect(cfg).ToNot(gomega.BeNil())
+	Expect(err).ToNot(HaveOccurred())
+	Expect(cfg).ToNot(BeNil())
 
 	kubeClient, err = kubernetes.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	apiExtensionsClient, err = apiextensionsclient.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	dynamicClient, err = dynamic.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	clusterClient, err = clusterv1client.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 	addonClient, err = addonv1alpha1client.NewForConfig(cfg)
-	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	Expect(err).NotTo(HaveOccurred())
 
 	restConfig = cfg
 })
 
-var _ = ginkgo.AfterSuite(func() {
-	ginkgo.By("tearing down the test environment")
+var _ = AfterSuite(func() {
+	By("tearing down the test environment")
 
 	err := testEnv.Stop()
-	gomega.Expect(err).ToNot(gomega.HaveOccurred())
+	Expect(err).ToNot(HaveOccurred())
 })

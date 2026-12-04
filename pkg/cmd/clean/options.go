@@ -10,14 +10,14 @@ import (
 
 // Options is holding all the command-line options
 type Options struct {
-	//ClusteradmFlags: The generic options from the clusteradm cli-runtime.
+	// ClusteradmFlags: The generic options from the clusteradm cli-runtime.
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
 	Values          Values
-	//The cluster manager resource name
+	// The cluster manager resource name
 	ClusterManageName string
-	//The file to output the resources will be sent to the file.
+	// The file to output the resources will be sent to the file.
 	OutputFile string
-	//Delete the operator by default
+	// Delete the operator by default
 	purgeOperator bool
 
 	Streams genericiooptions.IOStreams
@@ -25,15 +25,15 @@ type Options struct {
 
 // Values: The values used in the template
 type Values struct {
-	//The values related to the hub
+	// The values related to the hub
 	Hub Hub `json:"hub"`
 }
 
 // Hub: The hub values for the template
 type Hub struct {
-	//TokenID: A token id allowing the cluster to connect back to the hub
+	// TokenID: A token id allowing the cluster to connect back to the hub
 	TokenID string `json:"tokenID"`
-	//TokenSecret: A token secret allowing the cluster to connect back to the hub
+	// TokenSecret: A token secret allowing the cluster to connect back to the hub
 	TokenSecret string `json:"tokenSecret"`
 }
 

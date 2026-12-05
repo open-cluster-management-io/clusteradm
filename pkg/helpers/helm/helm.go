@@ -13,6 +13,7 @@ import (
 	"gopkg.in/yaml.v2"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
+	"k8s.io/klog/v2"
 
 	"github.com/gofrs/flock"
 	"github.com/pkg/errors"
@@ -33,11 +34,16 @@ import (
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 )
 
-const HelmFlagSetAnnotation = "HelmSet"
+const (
+	HelmFlagSetAnnotation = "HelmSet"
+	ReleaseLabel          = "clusteradm.open-cluster-management.io/cmd"
+	releaseLabelMissing   = "release %s is missing expected label %s=%s"
+)
 
 type Helm struct {
 	settings         *cli.EnvSettings
 	values           *values.Options
+	labels           map[string]string
 	createNamespace  bool
 	clusteradmFlags  *genericclioptionsclusteradm.ClusteradmFlags
 	restClientGetter genericclioptions.RESTClientGetter
@@ -51,6 +57,7 @@ func NewHelm(clusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags, strea
 			Values:     []string{},
 			FileValues: []string{},
 		},
+		labels:           map[string]string{},
 		clusteradmFlags:  clusteradmFlags,
 		restClientGetter: clusteradmFlags.KubectlFactory,
 		streams:          streams,
@@ -63,6 +70,10 @@ func (h *Helm) restClientGetterOrDefault() genericclioptions.RESTClientGetter {
 		return h.restClientGetter
 	}
 	return h.settings.RESTClientGetter()
+}
+
+func (h *Helm) WithReleaseCmdLabel(cmd string) {
+	h.labels[ReleaseLabel] = cmd
 }
 
 func (h *Helm) WithNamespace(ns string) {
@@ -176,7 +187,7 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 }
 
 // InstallChart installs the chart
-func (h *Helm) InstallChart(ctx context.Context, name, repo, chart string) error {
+func (h *Helm) InstallChart(ctx context.Context, clusteradmCmd, chart, repo string) error {
 	actionConfig := new(action.Configuration)
 	if err := actionConfig.Init(h.restClientGetterOrDefault(), h.settings.Namespace(), os.Getenv("HELM_DRIVER"), debug); err != nil {
 		log.Fatal(err)
@@ -191,7 +202,11 @@ func (h *Helm) InstallChart(ctx context.Context, name, repo, chart string) error
 	if client.Version == "" && client.Devel {
 		client.Version = ">0.0.0-0"
 	}
-	client.ReleaseName = name
+	client.ReleaseName = chart
+	if client.Labels == nil {
+		client.Labels = map[string]string{}
+	}
+	client.Labels[ReleaseLabel] = clusteradmCmd
 	cp, err := client.LocateChart(fmt.Sprintf("%s/%s", repo, chart), h.settings)
 	if err != nil {
 		return fmt.Errorf("failed to locate Helm chart: %w", err)
@@ -262,23 +277,30 @@ func (h *Helm) ReleaseStatus(name string) (release.Status, error) {
 	if err := actionConfig.Init(h.restClientGetterOrDefault(), h.settings.Namespace(), os.Getenv("HELM_DRIVER"), debug); err != nil {
 		return "", err
 	}
-	return releaseStatus(actionConfig, name)
-}
-
-func releaseStatus(actionConfig *action.Configuration, name string) (release.Status, error) {
-	history, err := action.NewHistory(actionConfig).Run(name)
-	if errors.Is(err, driver.ErrReleaseNotFound) {
+	release, err := getLatestRelease(actionConfig, name)
+	if err != nil {
+		return "", err
+	}
+	if release == nil {
 		return "", nil
 	}
+	return release.Info.Status, nil
+}
+
+func getLatestRelease(actionConfig *action.Configuration, name string) (*release.Release, error) {
+	history, err := action.NewHistory(actionConfig).Run(name)
+	if errors.Is(err, driver.ErrReleaseNotFound) {
+		return nil, nil
+	}
 	if err != nil {
-		return "", fmt.Errorf("failed to get history of release %s: %w", name, err)
+		return nil, fmt.Errorf("failed to get history of release %s: %w", name, err)
 	}
 	releaseutil.Reverse(history, releaseutil.SortByRevision)
 	// Helm skips revisions it cannot decode, so the history can be empty even though the name is taken.
 	if len(history) == 0 || history[0].Info == nil {
-		return "", fmt.Errorf("release %s has no readable revision", name)
+		return nil, fmt.Errorf("release %s has no readable revision", name)
 	}
-	return history[0].Info.Status, nil
+	return history[0], nil
 }
 
 func isChartInstallable(ch *chart.Chart) (bool, error) {
@@ -300,13 +322,46 @@ func (h *Helm) UninstallRelease(name string) error {
 		return err
 	}
 
+	err := h.validateRelease(actionConfig, name)
+	if err != nil {
+		return fmt.Errorf("error uninstalling release %s: %w", name, err)
+	}
+
 	client := action.NewUninstall(actionConfig)
 	if h.clusteradmFlags.DryRun {
 		client.DryRun = true
 	}
-	_, err := client.Run(name)
+	_, err = client.Run(name)
 	if err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (h *Helm) validateRelease(actionConfig *action.Configuration, name string) error {
+	history, err := getLatestRelease(actionConfig, name)
+	if err != nil {
+		return err
+	}
+
+	// If the release doesn't return history, let the uninstall handle the error.
+	if history == nil {
+		return nil
+	}
+
+	if history.Labels[ReleaseLabel] != h.labels[ReleaseLabel] {
+		// TODO: Remove legacy check following v1.5
+		switch name {
+		case "governance-policy-framework", "argocd-agent-addon", "argocd-pull-integration":
+			klog.Warningf("Helm release %s does not have the expected label %s=%s. "+
+				"Assuming it was installed before the label was implemented.",
+				name, ReleaseLabel, h.labels[ReleaseLabel])
+
+			return nil
+		}
+
+		return fmt.Errorf(releaseLabelMissing, name, ReleaseLabel, h.labels[ReleaseLabel])
 	}
 
 	return nil

@@ -18,12 +18,12 @@ import (
 	cmdutil "k8s.io/kubectl/pkg/cmd/util"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 
-	addonv1alpha1client "open-cluster-management.io/api/client/addon/clientset/versioned"
+	addonv1beta1client "open-cluster-management.io/api/client/addon/clientset/versioned"
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 )
 
 var testEnv *envtest.Environment
-var addonClient addonv1alpha1client.Interface
+var addonClient addonv1beta1client.Interface
 var testFlags *genericclioptionsclusteradm.ClusteradmFlags
 
 func TestIntegrationCreateAddons(t *testing.T) {
@@ -39,7 +39,7 @@ var _ = ginkgo.BeforeSuite(func() {
 		ErrorIfCRDPathMissing: true,
 		CRDDirectoryPaths: []string{
 			filepath.Join("..", "..", "..", "..", "vendor", "open-cluster-management.io", "api", "cluster", "v1"),
-			filepath.Join("..", "..", "..", "..", "vendor", "open-cluster-management.io", "api", "addon", "v1alpha1"),
+			filepath.Join("..", "..", "..", "..", "vendor", "open-cluster-management.io", "api", "addon", "v1beta1"),
 		},
 	}
 
@@ -49,7 +49,7 @@ var _ = ginkgo.BeforeSuite(func() {
 
 	gomega.Expect(err).NotTo(gomega.HaveOccurred())
 	gomega.Expect(err).NotTo(gomega.HaveOccurred())
-	addonClient, err = addonv1alpha1client.NewForConfig(cfg)
+	addonClient, err = addonv1beta1client.NewForConfig(cfg)
 	gomega.Expect(err).NotTo(gomega.HaveOccurred())
 
 	// Set up testFlags with a factory that uses the test config

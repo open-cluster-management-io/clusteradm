@@ -21,6 +21,7 @@ func (tec *TestE2eConfig) Cluster() *clusterValues {
 	return tec.values.cv
 }
 
+//nolint:revive
 func (tec *TestE2eConfig) Clusteradm() clusteradmInterface {
 	return &clusteradm{version: tec.version}
 }

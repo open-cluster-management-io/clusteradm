@@ -102,7 +102,7 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())
 
 			gomega.Eventually(func() error {
-				cma, err := addonClient.AddonV1alpha1().ClusterManagementAddOns().Get(
+				cma, err := addonClient.AddonV1beta1().ClusterManagementAddOns().Get(
 					ctx, "test-nginx", metav1.GetOptions{})
 				if err != nil {
 					return err
@@ -111,7 +111,7 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 					return fmt.Errorf("clusterManagementAddOns does not have expected labels. have: %v, want: %v", cma.Labels, addonLabels)
 				}
 
-				addonT, err := addonClient.AddonV1alpha1().AddOnTemplates().Get(
+				addonT, err := addonClient.AddonV1beta1().AddOnTemplates().Get(
 					ctx, "test-nginx-0.0.1", metav1.GetOptions{})
 				if err != nil {
 					return err
@@ -137,7 +137,7 @@ var _ = ginkgo.Describe("test clusteradm with addon create", ginkgo.Label("addon
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())
 
 			gomega.Eventually(func() error {
-				mca, err := addonClient.AddonV1alpha1().ManagedClusterAddOns(e2e.Cluster().ManagedCluster1().Name()).Get(
+				mca, err := addonClient.AddonV1beta1().ManagedClusterAddOns(e2e.Cluster().ManagedCluster1().Name()).Get(
 					ctx, "test-nginx", metav1.GetOptions{})
 				if err != nil {
 					return err

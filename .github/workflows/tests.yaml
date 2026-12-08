@@ -28,8 +28,6 @@ jobs:
 
   unit-test:
     runs-on: ubuntu-latest
-    env:
-      GOPATH: /tmp/go
     steps:
     - name: Check out code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
@@ -39,12 +37,7 @@ jobs:
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 #v7
       with:
         go-version-file: go.mod
-    - name: Create GOPATH src directory
-      run: mkdir -p $GOPATH/src/github.com/open-cluster-management
-    - name: Copy the code into the GOPATH
-      run: cp -r . $GOPATH/src/github.com/open-cluster-management/clusteradm
     - name: Unit Tests
-      working-directory: ${{ env.GOPATH }}/src/github.com/open-cluster-management/clusteradm
       run: make test
 
   integration-test:

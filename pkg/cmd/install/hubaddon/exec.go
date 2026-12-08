@@ -30,37 +30,9 @@ import (
 )
 
 const (
-	url                      = "https://open-cluster-management.io/helm-charts"
-	repoName                 = "ocm"
-	ArgocdAddonName          = "argocd"
-	DeprecatedArgocdAgent    = "argocd-agent"
-	ArgocdAgentAddonName     = "argocd-agent-addon"
-	PolicyFrameworkAddonName = "governance-policy-framework"
+	url      = "https://open-cluster-management.io/helm-charts"
+	repoName = "ocm"
 )
-
-type AddonChart struct {
-	ChartName    string
-	Namespace    string
-	CRDChartName string
-	CRDs         []string
-}
-
-var AddonCharts = map[string]AddonChart{
-	ArgocdAddonName: {
-		ChartName: "argocd-pull-integration",
-		Namespace: "argocd",
-	},
-	ArgocdAgentAddonName: {
-		ChartName:    ArgocdAgentAddonName,
-		CRDChartName: ArgocdAgentAddonName + "-crds",
-		CRDs: []string{
-			"argocds.argoproj.io",
-			"gitopsclusters.apps.open-cluster-management.io",
-		},
-		Namespace: "argocd",
-	},
-	PolicyFrameworkAddonName: {},
-}
 
 func (o *Options) complete(_ *cobra.Command, _ []string) (err error) {
 	klog.V(1).InfoS("addon options:", "dry-run", o.ClusteradmFlags.DryRun, "names", o.names, "output-file", o.outputFile)

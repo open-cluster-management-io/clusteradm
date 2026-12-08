@@ -2,16 +2,16 @@
 package hubaddon
 
 type AddonChart struct {
-	ChartName    string
-	Namespace    string
-	CRDChartName string
-	CRDs         []string
-	Version      string
+	ChartName    string   `json:"chartName"`
+	Namespace    string   `json:"namespace"`
+	CRDChartName string   `json:"crdChartName"`
+	CRDs         []string `json:"crds"`
+	Version      string   `json:"version"`
 }
 
 const (
-	url      = "https://open-cluster-management.io/helm-charts"
-	repoName = "ocm"
+	ChartRepoURL  = "https://open-cluster-management.io/helm-charts"
+	chartRepoName = "ocm"
 
 	ArgocdAddonName          = "argocd"
 	DeprecatedArgocdAgent    = "argocd-agent"
@@ -37,4 +37,14 @@ var AddonCharts = map[string]AddonChart{
 	},
 	// Policy Framework Addons
 	PolicyFrameworkAddonName: {},
+}
+
+func GetAddonNames() []string {
+	addonNames := make([]string, 0, len(AddonCharts))
+
+	for addon := range AddonCharts {
+		addonNames = append(addonNames, addon)
+	}
+
+	return addonNames
 }

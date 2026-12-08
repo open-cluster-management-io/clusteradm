@@ -163,7 +163,7 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 	o.Helm.WithNamespace(addonChartToInstall.Namespace)
 	o.Helm.WithCreateNamespace(o.values.CreateNamespace)
 
-	if err := o.Helm.PrepareChart(ctx, repoName, url); err != nil {
+	if err := o.Helm.PrepareChart(ctx, chartRepoName, ChartRepoURL); err != nil {
 		return err
 	}
 
@@ -173,7 +173,7 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 		}
 	}
 
-	return o.Helm.InstallChart(ctx, "hubaddon", addonChartToInstall.ChartName, repoName, addonChartToInstall.Version)
+	return o.Helm.InstallChart(ctx, "hubaddon", addonChartToInstall.ChartName, chartRepoName, addonChartToInstall.Version)
 }
 
 func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) error {
@@ -187,7 +187,7 @@ func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) er
 	}
 	switch status {
 	case "":
-		err = o.Helm.InstallChart(ctx, "hubaddon", addonChart.CRDChartName, repoName, addonChart.Version)
+		err = o.Helm.InstallChart(ctx, "hubaddon", addonChart.CRDChartName, chartRepoName, addonChart.Version)
 	case release.StatusDeployed:
 		// Already installed, reuse it.
 	default:
@@ -198,7 +198,7 @@ func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) er
 	switch {
 	case errors.Is(err, repo.ErrNoChartName):
 		klog.Warningf("chart %s not found in the %s repository, installing %s with its own CRDs",
-			addonChart.CRDChartName, repoName, addonChart.ChartName)
+			addonChart.CRDChartName, chartRepoName, addonChart.ChartName)
 	case err != nil:
 		return err
 	case !o.ClusteradmFlags.DryRun && len(addonChart.CRDs) > 0:

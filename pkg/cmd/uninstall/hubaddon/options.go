@@ -13,8 +13,6 @@ type Options struct {
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
 	// A list of comma separated addon names
 	names []string
-	//Namespace of the built-in add-on to uninstall
-	namespace string
 
 	Streams genericiooptions.IOStreams
 

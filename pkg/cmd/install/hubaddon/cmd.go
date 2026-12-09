@@ -49,7 +49,6 @@ func NewCmd(clusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags, stream
 	}
 
 	cmd.Flags().StringSliceVar(&o.names, "names", []string{}, "Comma-separated names of the add-ons to install. The built-in add-ons are: argocd, argocd-agent-addon, governance-policy-framework")
-	cmd.Flags().StringVar(&o.namespace, "namespace", "", "Namespace of the built-in add-on to install. Defaults to open-cluster-management")
 	cmd.Flags().BoolVar(&o.createNamespace, "create-namespace", false, "If true, automatically create the specified namespace")
 	cmd.Flags().StringVar(&o.outputFile, "output-file", "", "The generated resources will be copied in the specified file")
 	cmd.Flags().StringVar(&o.bundleVersion, "bundle-version", "default",

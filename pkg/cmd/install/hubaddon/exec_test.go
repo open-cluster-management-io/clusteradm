@@ -160,7 +160,6 @@ var _ = Describe("install hub-addon", func() {
 					"",
 					"  ",
 				},
-				namespace:     ocmNamespace,
 				versionBundle: ocmBundleVersion,
 				Streams:       streams,
 				Helm:          helm.NewHelm(&clusteradmFlagsCopy, streams),
@@ -202,7 +201,6 @@ var _ = Describe("install hub-addon", func() {
 			o := Options{
 				ClusteradmFlags: &clusteradmFlagsCopy,
 				names:           []string{missingAddon, PolicyFrameworkAddonName},
-				namespace:       ocmNamespace,
 				versionBundle:   ocmBundleVersion,
 				Streams:         streams,
 				Helm:            helm.NewHelm(&clusteradmFlagsCopy, streams),

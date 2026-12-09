@@ -14,7 +14,6 @@ import (
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 	"open-cluster-management.io/clusteradm/pkg/cmd/install/hubaddon/scenario"
 	"open-cluster-management.io/clusteradm/pkg/helpers/helm"
-	"open-cluster-management.io/clusteradm/pkg/version"
 )
 
 var _ = ginkgo.Describe("install hub-addon", func() {
@@ -23,20 +22,7 @@ var _ = ginkgo.Describe("install hub-addon", func() {
 			"governance-policy-propagator",
 			"governance-policy-addon-controller",
 		}
-
-		ocmVersion       = version.GetDefaultBundleVersion()
-		ocmBundleVersion = version.VersionBundle{}
 	)
-
-	ginkgo.BeforeEach(func() {
-		if bundleVersion, ok := os.LookupEnv("OCM_BUNDLE_VERSION"); ok && bundleVersion != "" {
-			ocmVersion = bundleVersion
-		}
-
-		var err error
-		ocmBundleVersion, err = version.GetVersionBundle(ocmVersion, "")
-		gomega.Expect(err).ToNot(gomega.HaveOccurred())
-	})
 
 	ginkgo.Context("validate", func() {
 		ginkgo.It("Should return an error if the add-on name is not provided", func() {
@@ -48,27 +34,14 @@ var _ = ginkgo.Describe("install hub-addon", func() {
 			err := o.validate()
 			gomega.Expect(err).Should(gomega.HaveOccurred())
 		})
-
-		ginkgo.It("Should not create any built-in add-on deployment(s) because it's not a valid version", func() {
-			o := Options{
-				ClusteradmFlags: clusteradmFlags,
-				names:           []string{"argocd"},
-				bundleVersion:   "invalid",
-			}
-
-			err := o.validate()
-			gomega.Expect(err).Should(gomega.HaveOccurred())
-		})
 	})
 
 	ginkgo.Context("installPolicyAddon", func() {
 		ginkgo.It("Should deploy the policy add-on deployments in open-cluster-management namespace successfully", func(ctx ginkgo.SpecContext) {
 			o := Options{
 				ClusteradmFlags: clusteradmFlags,
-				bundleVersion:   ocmVersion,
 				values: scenario.Values{
-					Namespace:     ocmNamespace,
-					BundleVersion: ocmBundleVersion,
+					Namespace: ocmNamespace,
 				},
 				Streams: genericiooptions.IOStreams{Out: os.Stdout, ErrOut: os.Stderr},
 			}
@@ -157,12 +130,7 @@ var _ = ginkgo.Describe("install hub-addon", func() {
 			o := Options{
 				ClusteradmFlags: clusteradmFlags,
 				names:           []string{PolicyFrameworkAddonName},
-				bundleVersion:   ocmVersion,
-				values: scenario.Values{
-					Namespace:     ocmNamespace,
-					BundleVersion: ocmBundleVersion,
-				},
-				Streams: genericiooptions.IOStreams{Out: os.Stdout, ErrOut: os.Stderr},
+				Streams:         genericiooptions.IOStreams{Out: os.Stdout, ErrOut: os.Stderr},
 			}
 
 			err := o.run(ctx)
@@ -195,8 +163,7 @@ var _ = ginkgo.Describe("install hub-addon", func() {
 					"  ",
 				},
 				values: scenario.Values{
-					Namespace:     ocmNamespace,
-					BundleVersion: ocmBundleVersion,
+					Namespace: ocmNamespace,
 				},
 				Streams: genericiooptions.IOStreams{Out: &out, ErrOut: os.Stderr},
 			}
@@ -240,8 +207,7 @@ var _ = ginkgo.Describe("install hub-addon", func() {
 				ClusteradmFlags: &clusteradmFlagsCopy,
 				names:           []string{missingAddon, PolicyFrameworkAddonName},
 				values: scenario.Values{
-					Namespace:     ocmNamespace,
-					BundleVersion: ocmBundleVersion,
+					Namespace: ocmNamespace,
 				},
 				Streams: streams,
 				Helm:    helm.NewHelm(&clusteradmFlagsCopy, streams),

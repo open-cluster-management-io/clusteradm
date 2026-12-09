@@ -26,44 +26,10 @@ import (
 	"k8s.io/klog/v2"
 
 	"open-cluster-management.io/clusteradm/pkg/cmd/install/hubaddon/scenario"
-	"open-cluster-management.io/clusteradm/pkg/version"
 )
-
-const (
-	url                      = "https://open-cluster-management.io/helm-charts"
-	repoName                 = "ocm"
-	ArgocdAddonName          = "argocd"
-	DeprecatedArgocdAgent    = "argocd-agent"
-	ArgocdAgentAddonName     = "argocd-agent-addon"
-	PolicyFrameworkAddonName = "governance-policy-framework"
-)
-
-type AddonChart struct {
-	ChartName    string
-	Namespace    string
-	CRDChartName string
-	CRDs         []string
-}
-
-var AddonCharts = map[string]AddonChart{
-	ArgocdAddonName: {
-		ChartName: "argocd-pull-integration",
-		Namespace: "argocd",
-	},
-	ArgocdAgentAddonName: {
-		ChartName:    ArgocdAgentAddonName,
-		CRDChartName: ArgocdAgentAddonName + "-crds",
-		CRDs: []string{
-			"argocds.argoproj.io",
-			"gitopsclusters.apps.open-cluster-management.io",
-		},
-		Namespace: "argocd",
-	},
-	PolicyFrameworkAddonName: {},
-}
 
 func (o *Options) complete(_ *cobra.Command, _ []string) (err error) {
-	klog.V(1).InfoS("addon options:", "dry-run", o.ClusteradmFlags.DryRun, "names", o.names, "output-file", o.outputFile)
+	klog.V(1).InfoS("addon options:", "dry-run", o.ClusteradmFlags.DryRun, "names", o.names)
 	return nil
 }
 
@@ -86,13 +52,6 @@ func (o *Options) validate() (err error) {
 			klog.Warningf("provided addon name is not recognized: %s", addonName)
 		}
 	}
-
-	versionBundle, err := version.GetVersionBundle(o.bundleVersion, o.versionBundleFile)
-	if err != nil {
-		return err
-	}
-
-	o.values.BundleVersion = versionBundle
 
 	return nil
 }
@@ -193,6 +152,10 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 		}
 	}
 
+	if addonChartToInstall.Version == "" {
+		addonChartToInstall.Version = o.chartVersion
+	}
+
 	if addonChartToInstall.Namespace == "" {
 		addonChartToInstall.Namespace = o.values.Namespace
 	}
@@ -200,7 +163,7 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 	o.Helm.WithNamespace(addonChartToInstall.Namespace)
 	o.Helm.WithCreateNamespace(o.values.CreateNamespace)
 
-	if err := o.Helm.PrepareChart(ctx, repoName, url); err != nil {
+	if err := o.Helm.PrepareChart(ctx, chartRepoName, ChartRepoURL); err != nil {
 		return err
 	}
 
@@ -210,7 +173,7 @@ func (o *Options) runWithHelmClient(ctx context.Context, addon string) error {
 		}
 	}
 
-	return o.Helm.InstallChart(ctx, "hubaddon", addonChartToInstall.ChartName, repoName)
+	return o.Helm.InstallChart(ctx, "hubaddon", addonChartToInstall.ChartName, chartRepoName, addonChartToInstall.Version)
 }
 
 func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) error {
@@ -224,7 +187,7 @@ func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) er
 	}
 	switch status {
 	case "":
-		err = o.Helm.InstallChart(ctx, "hubaddon", addonChart.CRDChartName, repoName)
+		err = o.Helm.InstallChart(ctx, "hubaddon", addonChart.CRDChartName, chartRepoName, addonChart.Version)
 	case release.StatusDeployed:
 		// Already installed, reuse it.
 	default:
@@ -235,7 +198,7 @@ func (o *Options) installCRDChart(ctx context.Context, addonChart AddonChart) er
 	switch {
 	case errors.Is(err, repo.ErrNoChartName):
 		klog.Warningf("chart %s not found in the %s repository, installing %s with its own CRDs",
-			addonChart.CRDChartName, repoName, addonChart.ChartName)
+			addonChart.CRDChartName, chartRepoName, addonChart.ChartName)
 	case err != nil:
 		return err
 	case !o.ClusteradmFlags.DryRun && len(addonChart.CRDs) > 0:

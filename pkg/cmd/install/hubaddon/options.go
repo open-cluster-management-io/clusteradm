@@ -14,8 +14,6 @@ type Options struct {
 	ClusteradmFlags *genericclioptionsclusteradm.ClusteradmFlags
 	// A list of comma separated addon names
 	names []string
-	//Namespace of the built-in add-on to install
-	namespace string
 	//If true, automatically create the specified namespace
 	createNamespace bool
 	//The file to output the resources will be sent to the file.

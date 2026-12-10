@@ -13,7 +13,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 
-	"open-cluster-management.io/clusteradm/pkg/cmd/install/hubaddon/scenario"
 	"open-cluster-management.io/clusteradm/pkg/helpers/helm"
 	"open-cluster-management.io/clusteradm/pkg/version"
 )
@@ -62,36 +61,6 @@ var _ = Describe("install hub-addon", func() {
 		})
 	})
 
-	Context("installPolicyAddon", func() {
-		It("Should deploy the policy add-on deployments in open-cluster-management namespace successfully", func(ctx SpecContext) {
-			o := Options{
-				ClusteradmFlags: clusteradmFlags,
-				bundleVersion:   ocmVersion,
-				values: scenario.Values{
-					Namespace:     ocmNamespace,
-					BundleVersion: ocmBundleVersion,
-				},
-				Streams: genericiooptions.IOStreams{Out: os.Stdout, ErrOut: os.Stderr},
-			}
-
-			err := o.installPolicyAddon(ctx)
-			Expect(err).ToNot(HaveOccurred())
-
-			for _, deployment := range policyAddonDeployments {
-				Eventually(func() (bool, error) {
-					appDeployment, err := kubeClient.AppsV1().Deployments(ocmNamespace).Get(ctx, deployment, metav1.GetOptions{})
-					if err != nil {
-						return false, err
-					}
-
-					availableReplicas := appDeployment.Status.AvailableReplicas
-					expectedReplicas := appDeployment.Status.Replicas
-					return availableReplicas == expectedReplicas, nil
-				}, eventuallyTimeout, eventuallyInterval).Should(BeTrue(), deployment+" deployment should be ready")
-			}
-		})
-	})
-
 	Context("runWithHelmClient", func() {
 		It("Should not create any built-in add-on deployment(s) in dry-run mode", func(ctx SpecContext) {
 			addon := ArgocdAddonName
@@ -100,11 +69,9 @@ var _ = Describe("install hub-addon", func() {
 			streams := genericiooptions.IOStreams{Out: io.Discard, ErrOut: os.Stderr}
 			o := Options{
 				ClusteradmFlags: &clusteradmFlagsCopy,
-				values: scenario.Values{
-					CreateNamespace: true,
-				},
-				Streams: streams,
-				Helm:    helm.NewHelm(&clusteradmFlagsCopy, streams),
+				createNamespace: true,
+				Streams:         streams,
+				Helm:            helm.NewHelm(&clusteradmFlagsCopy, streams),
 			}
 
 			err := o.runWithHelmClient(ctx, addon)
@@ -118,17 +85,15 @@ var _ = Describe("install hub-addon", func() {
 
 		It("Should install the argocd-agent add-on in dry-run mode", func(ctx SpecContext) {
 			addon := ArgocdAgentAddonName
-			addonChart := AddonCharts[addon]
+			addonChart := AddonCharts[addon][0]
 			clusteradmFlagsCopy := *clusteradmFlags
 			clusteradmFlagsCopy.DryRun = true
 			streams := genericiooptions.IOStreams{Out: io.Discard, ErrOut: os.Stderr}
 			o := Options{
 				ClusteradmFlags: &clusteradmFlagsCopy,
-				values: scenario.Values{
-					CreateNamespace: true,
-				},
-				Streams: streams,
-				Helm:    helm.NewHelm(&clusteradmFlagsCopy, streams),
+				createNamespace: true,
+				Streams:         streams,
+				Helm:            helm.NewHelm(&clusteradmFlagsCopy, streams),
 			}
 
 			err := o.runWithHelmClient(ctx, addon)
@@ -142,7 +107,7 @@ var _ = Describe("install hub-addon", func() {
 	})
 
 	Context("run", func() {
-		policyInstallMessage := "Installing built-in " + PolicyFrameworkAddonName + " add-on to the Hub cluster..."
+		policyInstallMessage := "Installing add-on " + PolicyFrameworkAddonName + " on the hub cluster..."
 
 		It("Should do nothing when no add-on names are provided", func(ctx SpecContext) {
 			o := Options{
@@ -154,16 +119,15 @@ var _ = Describe("install hub-addon", func() {
 			Expect(err).ToNot(HaveOccurred())
 		})
 
-		It("Should deploy the policy add-on deployments when governance-policy-framework is requested", func(ctx SpecContext) {
+		It("Should deploy the governance-policy-framework add-on", func(ctx SpecContext) {
+			streams := genericiooptions.IOStreams{Out: os.Stdout, ErrOut: os.Stderr}
 			o := Options{
 				ClusteradmFlags: clusteradmFlags,
 				names:           []string{PolicyFrameworkAddonName},
 				bundleVersion:   ocmVersion,
-				values: scenario.Values{
-					Namespace:     ocmNamespace,
-					BundleVersion: ocmBundleVersion,
-				},
-				Streams: genericiooptions.IOStreams{Out: os.Stdout, ErrOut: os.Stderr},
+				versionBundle:   ocmBundleVersion,
+				Streams:         streams,
+				Helm:            helm.NewHelm(clusteradmFlags, streams),
 			}
 
 			err := o.run(ctx)
@@ -187,6 +151,7 @@ var _ = Describe("install hub-addon", func() {
 			clusteradmFlagsCopy := *clusteradmFlags
 			clusteradmFlagsCopy.DryRun = true
 			var out bytes.Buffer
+			streams := genericiooptions.IOStreams{Out: &out, ErrOut: os.Stderr}
 			o := Options{
 				ClusteradmFlags: &clusteradmFlagsCopy,
 				names: []string{
@@ -195,11 +160,9 @@ var _ = Describe("install hub-addon", func() {
 					"",
 					"  ",
 				},
-				values: scenario.Values{
-					Namespace:     ocmNamespace,
-					BundleVersion: ocmBundleVersion,
-				},
-				Streams: genericiooptions.IOStreams{Out: &out, ErrOut: os.Stderr},
+				versionBundle: ocmBundleVersion,
+				Streams:       streams,
+				Helm:          helm.NewHelm(&clusteradmFlagsCopy, streams),
 			}
 
 			err := o.run(ctx)
@@ -214,17 +177,15 @@ var _ = Describe("install hub-addon", func() {
 			o := Options{
 				ClusteradmFlags: &clusteradmFlagsCopy,
 				names:           []string{ArgocdAddonName, DeprecatedArgocdAgent},
-				values: scenario.Values{
-					CreateNamespace: true,
-				},
-				Streams: streams,
-				Helm:    helm.NewHelm(&clusteradmFlagsCopy, streams),
+				createNamespace: true,
+				Streams:         streams,
+				Helm:            helm.NewHelm(&clusteradmFlagsCopy, streams),
 			}
 
 			err := o.run(ctx)
 			Expect(err).ToNot(HaveOccurred())
 
-			addonNamespace := AddonCharts[ArgocdAddonName].Namespace
+			addonNamespace := AddonCharts[ArgocdAddonName][0].Namespace
 			Consistently(func(g Gomega) bool {
 				_, err := kubeClient.CoreV1().Namespaces().Get(ctx, addonNamespace, metav1.GetOptions{})
 				return errors.IsNotFound(err)
@@ -240,12 +201,9 @@ var _ = Describe("install hub-addon", func() {
 			o := Options{
 				ClusteradmFlags: &clusteradmFlagsCopy,
 				names:           []string{missingAddon, PolicyFrameworkAddonName},
-				values: scenario.Values{
-					Namespace:     ocmNamespace,
-					BundleVersion: ocmBundleVersion,
-				},
-				Streams: streams,
-				Helm:    helm.NewHelm(&clusteradmFlagsCopy, streams),
+				versionBundle:   ocmBundleVersion,
+				Streams:         streams,
+				Helm:            helm.NewHelm(&clusteradmFlagsCopy, streams),
 			}
 
 			err := o.run(ctx)

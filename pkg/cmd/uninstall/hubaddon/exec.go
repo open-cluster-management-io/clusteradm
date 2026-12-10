@@ -13,11 +13,8 @@ import (
 
 	addonclientset "open-cluster-management.io/api/client/addon/clientset/versioned"
 
-	clusteradmhubaddoninstall "open-cluster-management.io/clusteradm/pkg/cmd/install/hubaddon"
-	"open-cluster-management.io/clusteradm/pkg/cmd/install/hubaddon/scenario"
+	hubaddoninstall "open-cluster-management.io/clusteradm/pkg/cmd/install/hubaddon"
 	"open-cluster-management.io/clusteradm/pkg/helpers/parse"
-	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
-	"open-cluster-management.io/clusteradm/pkg/version"
 )
 
 func (o *Options) complete(_ *cobra.Command, _ []string) (err error) {
@@ -37,10 +34,10 @@ func (o *Options) validate() (err error) {
 	}
 
 	for _, addonName := range addonNames {
-		if addonName == clusteradmhubaddoninstall.DeprecatedArgocdAgent {
+		if addonName == hubaddoninstall.DeprecatedArgocdAgent {
 			// TODO: Remove following v1.5
 			klog.Warningf("'argocd-agent' is renamed to 'argocd-agent-addon'. References to 'argocd-agent' will be removed in a future release.")
-		} else if _, ok := clusteradmhubaddoninstall.AddonCharts[addonName]; !ok {
+		} else if _, ok := hubaddoninstall.AddonCharts[addonName]; !ok {
 			klog.Warningf("provided addon name is not recognized: %s", addonName)
 		}
 	}
@@ -52,80 +49,39 @@ func (o *Options) run(ctx context.Context) error {
 	var errs []error
 	for _, a := range parse.UniqueNames(o.names) {
 		// TODO: Remove following v1.5
-		if a == clusteradmhubaddoninstall.DeprecatedArgocdAgent {
-			a = clusteradmhubaddoninstall.ArgocdAgentAddonName
+		if a == hubaddoninstall.DeprecatedArgocdAgent {
+			a = hubaddoninstall.ArgocdAgentAddonName
 		}
-		// If a known chart name is provided, use the addon name instead
-		for name, chart := range clusteradmhubaddoninstall.AddonCharts {
-			if name != a && chart.ChartName == a {
-				klog.Warningf("using addon name %s corresponding to provided chart %s.", name, a)
-				a = name
-				break
-			}
-		}
-		if err := o.checkExistingAddon(ctx, a); err != nil {
-			errs = append(errs, err)
-			continue
-		}
-		if a == clusteradmhubaddoninstall.PolicyFrameworkAddonName {
-			err := o.uninstallPolicy()
-			if err != nil {
+		if _, ok := hubaddoninstall.AddonCharts[a]; ok {
+			if err := o.checkExistingAddon(ctx, a); err != nil {
 				errs = append(errs, err)
+				continue
 			}
 		} else {
-			err := o.runWithHelmClient(a)
-			if err != nil {
-				errs = append(errs, err)
-			}
+			klog.Warningf("skipping add-on check--provided addon name is not recognized: %s", a)
+		}
+		err := o.runWithHelmClient(a)
+		if err != nil {
+			errs = append(errs, err)
 		}
 	}
 
 	return utilerrors.NewAggregate(errs)
 }
 
-func (o *Options) uninstallPolicy() error {
-	r := reader.NewResourceReader(o.ClusteradmFlags.KubectlFactory, o.ClusteradmFlags.DryRun, o.Streams)
-
-	files, ok := scenario.AddonDeploymentFiles[clusteradmhubaddoninstall.PolicyFrameworkAddonName]
-	if !ok {
-		return fmt.Errorf("no add-ons found in files")
-	}
-
-	// this needs to be set to render the manifests, but the version value
-	// does not matter.
-	o.values.BundleVersion, _ = version.GetVersionBundle("default", "")
-
-	err := r.Delete(scenario.Files, o.values, files.ConfigFiles...)
-	if err != nil {
-		return err
-	}
-
-	err = r.Delete(scenario.Files, o.values, files.DeploymentFiles...)
-	if err != nil {
-		return err
-	}
-
-	fmt.Fprintf(o.Streams.Out, "Uninstalling built-in governance-policy-framework add-on from the Hub cluster...\n")
-
-	return nil
-}
-
 func (o *Options) runWithHelmClient(addon string) error {
-	addonChart, ok := clusteradmhubaddoninstall.AddonCharts[addon]
-	if !ok {
-		addonChart = clusteradmhubaddoninstall.AddonChart{
-			ChartName: addon,
+	var errs []error
+
+	for _, addonChart := range hubaddoninstall.GetAddonCharts(addon) {
+		o.Helm.WithNamespace(addonChart.Namespace)
+		o.Helm.WithReleaseCmdLabel("hubaddon")
+
+		if err := o.Helm.UninstallRelease(addonChart.ChartName); err != nil {
+			errs = append(errs, err)
 		}
 	}
 
-	if addonChart.Namespace == "" {
-		addonChart.Namespace = o.values.Namespace
-	}
-
-	o.Helm.WithReleaseCmdLabel("hubaddon")
-
-	o.Helm.WithNamespace(addonChart.Namespace)
-	return o.Helm.UninstallRelease(addonChart.ChartName)
+	return utilerrors.NewAggregate(errs)
 }
 
 func (o *Options) checkExistingAddon(ctx context.Context, name string) error {

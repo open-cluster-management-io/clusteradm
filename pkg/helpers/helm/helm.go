@@ -351,7 +351,7 @@ func (h *Helm) validateRelease(actionConfig *action.Configuration, name string) 
 	if history.Labels[ReleaseLabel] != h.labels[ReleaseLabel] {
 		// TODO: Remove legacy check following v1.5
 		switch name {
-		case "governance-policy-framework", "argocd-agent-addon", "argocd-pull-integration":
+		case "argocd-agent-addon", "argocd-pull-integration":
 			klog.Warningf("Helm release %s does not have the expected label %s=%s. "+
 				"Assuming it was installed before the label was implemented.",
 				name, ReleaseLabel, h.labels[ReleaseLabel])

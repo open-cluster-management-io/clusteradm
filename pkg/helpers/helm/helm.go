@@ -10,15 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"gopkg.in/yaml.v2"
-	"k8s.io/cli-runtime/pkg/genericclioptions"
-	"k8s.io/cli-runtime/pkg/genericiooptions"
-	"k8s.io/klog/v2"
-
 	"github.com/gofrs/flock"
 	"github.com/pkg/errors"
 	"github.com/spf13/pflag"
-
+	"gopkg.in/yaml.v2"
 	"helm.sh/helm/v3/pkg/action"
 	"helm.sh/helm/v3/pkg/chart"
 	"helm.sh/helm/v3/pkg/chart/loader"
@@ -30,6 +25,9 @@ import (
 	"helm.sh/helm/v3/pkg/releaseutil"
 	"helm.sh/helm/v3/pkg/repo"
 	"helm.sh/helm/v3/pkg/storage/driver"
+	"k8s.io/cli-runtime/pkg/genericclioptions"
+	"k8s.io/cli-runtime/pkg/genericiooptions"
+	"k8s.io/klog/v2"
 
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 )
@@ -108,7 +106,7 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 	// add repo
 	repoFile := h.settings.RepositoryConfig
 
-	//Ensure the file directory exists as it is required for file locking
+	// Ensure the file directory exists as it is required for file locking
 	err := os.MkdirAll(filepath.Dir(repoFile), os.ModePerm)
 	if err != nil && !os.IsExist(err) {
 		log.Fatal(err)
@@ -141,7 +139,7 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 		log.Fatal(err)
 	}
 
-	//if repo not exist, add it
+	// if repo not exist, add it
 	if !f.Has(repoName) {
 		c := repo.Entry{
 			Name: repoName,
@@ -160,7 +158,7 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 
 		f.Update(&c)
 
-		if err := f.WriteFile(repoFile, 0644); err != nil {
+		if err := f.WriteFile(repoFile, 0o644); err != nil {
 			log.Fatal(err)
 		}
 		fmt.Fprintf(h.streams.Out, "%q has been added to your repositories\n", repoName)

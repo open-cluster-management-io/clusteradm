@@ -42,7 +42,8 @@ func GetClients(f util.Factory) (
 	kubeClient kubernetes.Interface,
 	apiExtensionsClient apiextensionsclient.Interface,
 	dynamicClient dynamic.Interface,
-	err error) {
+	err error,
+) {
 	kubeClient, err = f.KubernetesClientSet()
 	if err != nil {
 		return
@@ -134,9 +135,9 @@ func GetBootstrapSecret(ctx context.Context, kubeClient kubernetes.Interface) (*
 	if bootstrapSecret == nil {
 		return nil, errors.NewNotFound(schema.GroupResource{
 			Group:    corev1.GroupName,
-			Resource: "secrets"},
+			Resource: "secrets",
+		},
 			fmt.Sprintf("%s*", config.BootstrapSecretPrefix))
-
 	}
 	return bootstrapSecret, err
 }

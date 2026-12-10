@@ -2,15 +2,15 @@
 package clusteradme2e
 
 import (
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 )
 
-var _ = ginkgo.Describe("test clusteradm version", ginkgo.Label("version"), func() {
+var _ = Describe("test clusteradm version", Label("version"), func() {
 	var err error
 
-	ginkgo.It("check clusteradm version", func() {
+	It("check clusteradm version", func() {
 		err = e2e.Clusteradm().Version()
-		gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm version check error")
+		Expect(err).NotTo(HaveOccurred(), "clusteradm version check error")
 	})
 })

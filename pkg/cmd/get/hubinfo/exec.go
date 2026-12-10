@@ -5,9 +5,6 @@ import (
 	"context"
 	"fmt"
 
-	"open-cluster-management.io/api/feature"
-	"open-cluster-management.io/clusteradm/pkg/helpers/check"
-
 	"github.com/spf13/cobra"
 	"k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -15,7 +12,10 @@ import (
 	"k8s.io/client-go/kubernetes"
 
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
+	"open-cluster-management.io/api/feature"
 	v1 "open-cluster-management.io/api/operator/v1"
+
+	"open-cluster-management.io/clusteradm/pkg/helpers/check"
 	"open-cluster-management.io/clusteradm/pkg/helpers/printer"
 )
 

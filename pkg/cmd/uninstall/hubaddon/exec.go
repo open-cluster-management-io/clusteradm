@@ -12,12 +12,12 @@ import (
 	"k8s.io/klog/v2"
 
 	addonclientset "open-cluster-management.io/api/client/addon/clientset/versioned"
-	"open-cluster-management.io/clusteradm/pkg/helpers/parse"
-	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
-	"open-cluster-management.io/clusteradm/pkg/version"
 
 	clusteradmhubaddoninstall "open-cluster-management.io/clusteradm/pkg/cmd/install/hubaddon"
 	"open-cluster-management.io/clusteradm/pkg/cmd/install/hubaddon/scenario"
+	"open-cluster-management.io/clusteradm/pkg/helpers/parse"
+	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
+	"open-cluster-management.io/clusteradm/pkg/version"
 )
 
 func (o *Options) complete(_ *cobra.Command, _ []string) (err error) {
@@ -84,7 +84,6 @@ func (o *Options) run(ctx context.Context) error {
 }
 
 func (o *Options) uninstallPolicy() error {
-
 	r := reader.NewResourceReader(o.ClusteradmFlags.KubectlFactory, o.ClusteradmFlags.DryRun, o.Streams)
 
 	files, ok := scenario.AddonDeploymentFiles[clusteradmhubaddoninstall.PolicyFrameworkAddonName]

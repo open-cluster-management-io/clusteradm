@@ -20,6 +20,7 @@ import (
 	klusterletclient "open-cluster-management.io/api/client/operator/clientset/versioned"
 	appliedworkclient "open-cluster-management.io/api/client/work/clientset/versioned"
 	operatorv1 "open-cluster-management.io/api/operator/v1"
+
 	"open-cluster-management.io/clusteradm/pkg/helpers"
 	"open-cluster-management.io/clusteradm/pkg/helpers/check"
 )
@@ -138,7 +139,6 @@ func (o *Options) run(ctx context.Context) error {
 
 	fmt.Fprintf(o.Streams.Out, "Applied resources have been deleted during the %s joined stage. The status of mcl %s will be unknown in the hub cluster.\n", o.clusterName, o.clusterName)
 	return nil
-
 }
 
 func (o *Options) getKlusterlet(ctx context.Context, _ kubernetes.Interface, klusterletClient klusterletclient.Interface) error {
@@ -204,7 +204,6 @@ func (o *Options) purgeKlusterlet(ctx context.Context, kubeClient kubernetes.Int
 	}
 
 	return nil
-
 }
 
 func purgeOperator(ctx context.Context, client kubernetes.Interface, extensionClient apiextensionsclient.Interface) error {
@@ -259,5 +258,4 @@ func WaitResourceToBeDelete(context context.Context, client klusterletclient.Int
 		return err
 	})
 	return errGet
-
 }

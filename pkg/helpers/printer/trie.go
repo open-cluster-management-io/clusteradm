@@ -56,6 +56,7 @@ func (trie *Trie) newTrie() *Trie {
 		segmenter: trie.segmenter,
 	}
 }
+
 func (trie *Trie) Put(key string, value interface{}) bool {
 	node := trie
 	for part, i := trie.segmenter(key, 0); part != ""; part, i = trie.segmenter(key, i) {

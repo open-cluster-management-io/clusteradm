@@ -29,7 +29,6 @@ func CheckForHub(discoveryClient discovery.DiscoveryInterface) error {
 	if err != nil {
 		if k8serrors.IsNotFound(err) {
 			return errors.New(msg)
-
 		}
 		return fmt.Errorf("failed to list GroupVersion %s: %s", clusterv1.GroupVersion.String(), err)
 
@@ -64,7 +63,6 @@ func CheckForManagedCluster(discoveryClient discovery.DiscoveryInterface) error 
 	if err != nil {
 		if k8serrors.IsNotFound(err) {
 			return errors.New(msg)
-
 		}
 
 		return fmt.Errorf("failed to list GroupVersion: %s", clusterv1alpha1.GroupVersion.String())
@@ -98,7 +96,8 @@ func IsFeatureEnabled(featureGates []operatorv1.FeatureGate, feature string) boo
 // in featureGates when it is set there and its default in defaultFeatures otherwise.
 // This matches how the cluster-manager operator decides which components to run.
 func IsFeatureEnabledWithDefault(featureGates []operatorv1.FeatureGate,
-	defaultFeatures map[featuregate.Feature]featuregate.FeatureSpec, feature featuregate.Feature) bool {
+	defaultFeatures map[featuregate.Feature]featuregate.FeatureSpec, feature featuregate.Feature,
+) bool {
 	for _, fg := range featureGates {
 		if fg.Feature == string(feature) {
 			return fg.Mode == operatorv1.FeatureGateModeTypeEnable

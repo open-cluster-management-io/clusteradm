@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"k8s.io/component-base/featuregate"
+
 	ocmfeature "open-cluster-management.io/api/feature"
 	operatorv1 "open-cluster-management.io/api/operator/v1"
 )

@@ -4,9 +4,10 @@ package init
 import (
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 
+	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
+
 	genericclioptionsclusteradm "open-cluster-management.io/clusteradm/pkg/genericclioptions"
 	"open-cluster-management.io/clusteradm/pkg/helpers/helm"
-	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
 )
 
 // Options is holding all the command-line options

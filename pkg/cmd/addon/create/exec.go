@@ -109,6 +109,7 @@ func newClusterManagementAddon(o *Options) (*addonv1alpha1.ClusterManagementAddO
 				"addon.open-cluster-management.io/lifecycle": "addon-manager",
 			},
 		},
+		// nolint:staticcheck // TODO: SupportedConfigs is deprecated.
 		Spec: addonv1alpha1.ClusterManagementAddOnSpec{
 			SupportedConfigs: []addonv1alpha1.ConfigMeta{
 				{

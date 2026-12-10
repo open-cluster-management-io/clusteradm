@@ -36,7 +36,7 @@ klusterlet:
         memory: 128Mi
 priorityClassName: system-cluster-critical
 `
-	if err := os.WriteFile(klusterletValuesFile, []byte(klusterletValues), 0644); err != nil {
+	if err := os.WriteFile(klusterletValuesFile, []byte(klusterletValues), 0o644); err != nil {
 		t.Fatalf("Failed to write test klusterlet values file: %v", err)
 	}
 
@@ -89,7 +89,7 @@ func TestMergeKlusterletValuesInvalidYAML(t *testing.T) {
 	klusterletValuesFile := filepath.Join(tmpDir, "invalid-klusterlet-values.yaml")
 
 	invalidYAML := `invalid: yaml: content: [unclosed`
-	if err := os.WriteFile(klusterletValuesFile, []byte(invalidYAML), 0644); err != nil {
+	if err := os.WriteFile(klusterletValuesFile, []byte(invalidYAML), 0o644); err != nil {
 		t.Fatalf("Failed to write invalid klusterlet file: %v", err)
 	}
 

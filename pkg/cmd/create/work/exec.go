@@ -37,7 +37,6 @@ func (o *Options) complete(_ *cobra.Command, args []string) (err error) {
 }
 
 func (o *Options) validate() error {
-
 	if err := o.ClusteradmFlags.ValidateHub(); err != nil {
 		return err
 	}

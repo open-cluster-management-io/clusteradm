@@ -6,39 +6,41 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/onsi/ginkgo/v2"
-	"github.com/onsi/gomega"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
+
 	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
 	feature "open-cluster-management.io/api/feature"
+
 	"open-cluster-management.io/clusteradm/test/e2e/util"
 )
 
-var _ = ginkgo.Describe("test clusteradm join with klusterlet values file", ginkgo.Label("join-hub-klusterletvaluesfile"), func() {
-	ginkgo.BeforeEach(func(ctx ginkgo.SpecContext) {
-		ginkgo.By("clear e2e environment...")
+var _ = Describe("test clusteradm join with klusterlet values file", Label("join-hub-klusterletvaluesfile"), func() {
+	BeforeEach(func(ctx SpecContext) {
+		By("clear e2e environment...")
 		err := e2e.ClearEnv(ctx)
-		gomega.Expect(err).NotTo(gomega.HaveOccurred())
+		Expect(err).NotTo(HaveOccurred())
 	})
 
-	ginkgo.Context("join hub scenario with klusterlet values file", func() {
+	Context("join hub scenario with klusterlet values file", func() {
 		var err error
 
-		ginkgo.It("should join with klusterlet chart values file", func(ctx ginkgo.SpecContext) {
-			ginkgo.By("init hub")
+		It("should join with klusterlet chart values file", func(ctx SpecContext) {
+			By("init hub")
 			clusterAdm := e2e.Clusteradm()
 			err = clusterAdm.Init(
 				"--context", e2e.Cluster().Hub().Context(),
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm init error")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm init error")
 
 			util.WaitClusterManagerApplied(ctx, operatorClient, e2e)
 
-			ginkgo.By("managedcluster1 join hub with klusterlet values file")
+			By("managedcluster1 join hub with klusterlet values file")
 
 			klusterletValuesFile, err := filepath.Abs(filepath.Join("testdata", "klusterlet-values-join.yaml"))
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "failed to get absolute path for klusterlet values file")
+			Expect(err).NotTo(HaveOccurred(), "failed to get absolute path for klusterlet values file")
 
 			err = e2e.Clusteradm().Join(
 				"--context", e2e.Cluster().ManagedCluster1().Context(),
@@ -49,24 +51,24 @@ var _ = ginkgo.Describe("test clusteradm join with klusterlet values file", gink
 				"--wait",
 				"--force-internal-endpoint-lookup",
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "managedcluster1 join with klusterlet values file error")
+			Expect(err).NotTo(HaveOccurred(), "managedcluster1 join with klusterlet values file error")
 
-			ginkgo.By("hub accept managedcluster1")
+			By("hub accept managedcluster1")
 			err = e2e.Clusteradm().Accept(
 				"--clusters", e2e.Cluster().ManagedCluster1().Name(),
 				"--wait",
 				"--context", e2e.Cluster().Hub().Context(),
 			)
-			gomega.Expect(err).NotTo(gomega.HaveOccurred(), "clusteradm accept error")
+			Expect(err).NotTo(HaveOccurred(), "clusteradm accept error")
 
 			mcl1KubeClient, err := kubernetes.NewForConfig(e2e.Cluster().ManagedCluster1().KubeConfig())
-			gomega.Expect(err).NotTo(gomega.HaveOccurred())
+			Expect(err).NotTo(HaveOccurred())
 
 			mc1OperatorClient, err := operatorclient.NewForConfig(e2e.Cluster().ManagedCluster1().KubeConfig())
-			gomega.Expect(err).NotTo(gomega.HaveOccurred())
+			Expect(err).NotTo(HaveOccurred())
 
-			ginkgo.By("verify klusterlet was created with klusterlet values file")
-			gomega.Eventually(func() error {
+			By("verify klusterlet was created with klusterlet values file")
+			Eventually(func() error {
 				klusterlet, err := mc1OperatorClient.OperatorV1().Klusterlets().Get(ctx, "klusterlet", metav1.GetOptions{})
 				if err != nil {
 					return err
@@ -94,13 +96,13 @@ var _ = ginkgo.Describe("test clusteradm join with klusterlet values file", gink
 					return fmt.Errorf("expected feature gate %s to be set after join", feature.RawFeedbackJsonString)
 				}
 				return nil
-			}, 120*time.Second, 5*time.Second).Should(gomega.Succeed())
+			}, 120*time.Second, 5*time.Second).Should(Succeed())
 
-			ginkgo.By("verify klusterlet namespace was created with the custom name")
-			gomega.Eventually(func() error {
+			By("verify klusterlet namespace was created with the custom name")
+			Eventually(func() error {
 				_, err := mcl1KubeClient.CoreV1().Namespaces().Get(ctx, "open-cluster-management-agent-advanced", metav1.GetOptions{})
 				return err
-			}, 120*time.Second, 5*time.Second).Should(gomega.Succeed())
+			}, 120*time.Second, 5*time.Second).Should(Succeed())
 		})
 	})
 })

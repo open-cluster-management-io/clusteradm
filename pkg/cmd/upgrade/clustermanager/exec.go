@@ -5,21 +5,20 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/spf13/cobra"
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
-	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
-	"open-cluster-management.io/clusteradm/pkg/config"
-	"open-cluster-management.io/clusteradm/pkg/helpers/clustermanager"
-	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
-	"open-cluster-management.io/clusteradm/pkg/version"
-	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
-
-	"github.com/spf13/cobra"
 	"k8s.io/klog/v2"
 
+	operatorclient "open-cluster-management.io/api/client/operator/clientset/versioned"
+	"open-cluster-management.io/ocm/pkg/operator/helpers/chart"
+
+	"open-cluster-management.io/clusteradm/pkg/config"
 	"open-cluster-management.io/clusteradm/pkg/helpers"
+	"open-cluster-management.io/clusteradm/pkg/helpers/clustermanager"
+	"open-cluster-management.io/clusteradm/pkg/helpers/reader"
 	"open-cluster-management.io/clusteradm/pkg/helpers/wait"
+	"open-cluster-management.io/clusteradm/pkg/version"
 )
 
 func (o *Options) complete(cmd *cobra.Command, _ []string) (err error) {
@@ -85,7 +84,7 @@ func (o *Options) validate() (err error) {
 		return err
 	}
 
-	//TODO check desired version is greater then current version
+	// TODO check desired version is greater then current version
 
 	fmt.Fprint(o.Streams.Out, "clustermanager installed. starting upgrade\n")
 

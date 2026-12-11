@@ -21,6 +21,7 @@ import (
 	"helm.sh/helm/v3/pkg/cli/values"
 	"helm.sh/helm/v3/pkg/downloader"
 	"helm.sh/helm/v3/pkg/getter"
+	"helm.sh/helm/v3/pkg/kube"
 	"helm.sh/helm/v3/pkg/release"
 	"helm.sh/helm/v3/pkg/releaseutil"
 	"helm.sh/helm/v3/pkg/repo"
@@ -99,6 +100,19 @@ func (h *Helm) AddFlags(fs *pflag.FlagSet) {
 
 func (h *Helm) SetValue(key, value string) {
 	h.values.Values = append(h.values.Values, fmt.Sprintf("%s=%s", key, value))
+}
+
+func (h *Helm) initActionConfig() (*action.Configuration, error) {
+	cfg := new(action.Configuration)
+	if err := cfg.Init(h.restClientGetterOrDefault(), h.settings.Namespace(), os.Getenv("HELM_DRIVER"), debug); err != nil {
+		return nil, err
+	}
+	kc, ok := cfg.KubeClient.(*kube.Client)
+	if !ok {
+		return nil, fmt.Errorf("unexpected Helm kube client type %T", cfg.KubeClient)
+	}
+	kc.Namespace = h.settings.Namespace()
+	return cfg, nil
 }
 
 // PrepareChart prepares the chart for installation
@@ -186,9 +200,9 @@ func (h *Helm) PrepareChart(ctx context.Context, repoName, repoURL string) error
 
 // InstallChart installs the chart
 func (h *Helm) InstallChart(ctx context.Context, clusteradmCmd, chart, repo string) error {
-	actionConfig := new(action.Configuration)
-	if err := actionConfig.Init(h.restClientGetterOrDefault(), h.settings.Namespace(), os.Getenv("HELM_DRIVER"), debug); err != nil {
-		log.Fatal(err)
+	actionConfig, err := h.initActionConfig()
+	if err != nil {
+		return fmt.Errorf("failed to initialize Helm action configuration: %w", err)
 	}
 	client := action.NewInstall(actionConfig)
 	client.CreateNamespace = h.createNamespace
@@ -271,9 +285,9 @@ func (h *Helm) InstallChart(ctx context.Context, clusteradmCmd, chart, repo stri
 // ReleaseStatus returns the status of the release's latest revision in the
 // current namespace, or "" when the release has no history.
 func (h *Helm) ReleaseStatus(name string) (release.Status, error) {
-	actionConfig := new(action.Configuration)
-	if err := actionConfig.Init(h.restClientGetterOrDefault(), h.settings.Namespace(), os.Getenv("HELM_DRIVER"), debug); err != nil {
-		return "", err
+	actionConfig, err := h.initActionConfig()
+	if err != nil {
+		return "", fmt.Errorf("failed to initialize Helm action configuration: %w", err)
 	}
 	release, err := getLatestRelease(actionConfig, name)
 	if err != nil {
@@ -315,12 +329,12 @@ func debug(format string, v ...interface{}) {
 }
 
 func (h *Helm) UninstallRelease(name string) error {
-	actionConfig := new(action.Configuration)
-	if err := actionConfig.Init(h.restClientGetterOrDefault(), h.settings.Namespace(), os.Getenv("HELM_DRIVER"), debug); err != nil {
-		return err
+	actionConfig, err := h.initActionConfig()
+	if err != nil {
+		return fmt.Errorf("failed to initialize Helm action configuration: %w", err)
 	}
 
-	err := h.validateRelease(actionConfig, name)
+	err = h.validateRelease(actionConfig, name)
 	if err != nil {
 		return fmt.Errorf("error uninstalling release %s: %w", name, err)
 	}

@@ -10,9 +10,6 @@
 *.test
 tmp*
 test/unit/coverage
-test/unit/tmp
-test/functional/tmp
-test/out
 /bin
 /krew-manifest.yaml
 

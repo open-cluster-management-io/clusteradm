@@ -2,11 +2,6 @@
 
 BEFORE_SCRIPT := $(shell build/before-make.sh)
 
-SCRIPTS_PATH ?= build
-
-# Install software dependencies
-INSTALL_DEPENDENCIES ?= ${SCRIPTS_PATH}/install-dependencies.sh
-
 GOPATH := ${shell go env GOPATH}
 GOOS := ${shell go env GOOS}
 GOARCH := ${shell go env GOARCH}
@@ -32,8 +27,6 @@ GO_LD_FLAGS ?=-ldflags "$(call version-ldflags,$(GO_PACKAGE)/pkg/version) $(GO_L
 export PROJECT_DIR            = $(shell 'pwd')
 export PROJECT_NAME			  = $(shell basename ${PROJECT_DIR})
 
-export GOPACKAGES   = $(shell go list ./... | grep -v /vendor | grep -v /build | grep -v /test )
-
 .PHONY: clean
 clean: clean-test clean-e2e
 
@@ -43,10 +36,6 @@ verify: lint
 .PHONY: lint
 lint:
 	@bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/open-cluster-management-io/sdk-go/main/ci/lint/run-lint.sh | bash'
-
-.PHONY: deps
-deps:
-	@$(INSTALL_DEPENDENCIES)
 
 .PHONY: build
 build: 
@@ -103,15 +92,24 @@ check: check-copyright
 check-copyright:
 	@build/check-copyright.sh
 
+# Arguments after the package are Ginkgo's. This tracks the version required by go.mod.
+GINKGO := go run github.com/onsi/ginkgo/v2/ginkgo
+
 .PHONY: test
-test: deps envtest-setup
-	@KUBEBUILDER_ASSETS="$(shell $(ENVTEST) use $(ENVTEST_K8S_VERSION) -p path)" build/run-unit-tests.sh
+test:
+	@mkdir -p test/unit/coverage
+	go test -covermode=atomic -coverpkg=./pkg/... -coverprofile=test/unit/coverage/cover.raw ./pkg/...
+	@awk 'NR==1 || ($$0 !~ /cmd\.go/ && $$0 !~ /client\.go/)' test/unit/coverage/cover.raw > test/unit/coverage/cover.out
+	@rm -f test/unit/coverage/cover.raw
+	@COVERAGE=$$(go tool cover -func=test/unit/coverage/cover.out | awk '/total:/ {gsub(/%/,"",$$3); print $$3}'); \
+	echo "-------------------------------------------------------------------------"; \
+	echo "TOTAL COVERAGE IS $${COVERAGE}%"; \
+	echo "-------------------------------------------------------------------------"
+	@go tool cover -html=test/unit/coverage/cover.out -o=test/unit/coverage/cover.html
 
 .PHONY: clean-test
 clean-test: 
 	-rm -r ./test/unit/coverage
-	-rm -r ./test/unit/tmp
-	-rm -r ./test/out
 
 include ./test/integration-test.mk
 include ./test/e2e/e2e-test.mk

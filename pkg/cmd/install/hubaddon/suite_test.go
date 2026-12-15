@@ -1,4 +1,7 @@
 // Copyright Contributors to the Open Cluster Management project
+
+//go:build integration
+
 package hubaddon
 
 import (

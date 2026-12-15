@@ -1,7 +1,6 @@
 # Copyright Contributors to the Open Cluster Management project
 
 export KUBEBUILDER_ASSETS ?=$(LOCAL_BIN)/kubebuilder/bin
-export GINKGO ?=$(LOCAL_BIN)/ginkgo
 
 # ref: https://book.kubebuilder.io/reference/envtest.html?highlight=setup-envtest#installation
 # Parse the controller-runtime version from go.mod and parse to its release-X.Y git branch
@@ -15,11 +14,6 @@ envtest-setup:
 	GOBIN=$(LOCAL_BIN) go install sigs.k8s.io/controller-runtime/tools/setup-envtest@$(ENVTEST_VERSION)
 .PHONY: envtest-setup
 
-ensure-ginkgo:
-	# Downloading ginkgo into '$(GINKGO)'
-	GOBIN=$(LOCAL_BIN) go install github.com/onsi/ginkgo/v2/ginkgo@$(shell awk '/github.com\/onsi\/ginkgo\/v2/ {print $$2}' go.mod)
-.PHONY: ensure-ginkgo
-
 clean-integration-test:
 	$(RM) '$(KB_TOOLS_ARCHIVE_PATH)'
 	rm -rf $(TEST_TMP)/kubebuilder
@@ -28,6 +22,11 @@ clean-integration-test:
 
 clean: clean-integration-test
 
-test-integration: envtest-setup ensure-ginkgo
-	KUBEBUILDER_ASSETS="$(shell $(ENVTEST) use $(ENVTEST_K8S_VERSION) -p path)" $(GINKGO) -v ./pkg/cmd/addon/enable  ./pkg/cmd/addon/disable  ./pkg/cmd/install/hubaddon
+test-integration: envtest-setup
+	KUBEBUILDER_ASSETS="$(shell $(ENVTEST) use $(ENVTEST_K8S_VERSION) -p path)" \
+	$(GINKGO) -v --tags=integration \
+		./pkg/cmd/addon/create \
+		./pkg/cmd/addon/disable \
+		./pkg/cmd/addon/enable \
+		./pkg/cmd/install/hubaddon
 .PHONY: test-integration

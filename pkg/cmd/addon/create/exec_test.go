@@ -10,8 +10,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/rand"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
-
-	addonapiv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonv1beta1 "open-cluster-management.io/api/addon/v1beta1"
 )
 
 var _ = Describe("addon create", func() {
@@ -129,7 +128,7 @@ data:
 
 			cma, err := newClusterManagementAddon(o)
 			Expect(err).ToNot(HaveOccurred())
-			Expect(cma.Spec.InstallStrategy.Type).To(Equal(addonapiv1alpha1.AddonInstallStrategyManual))
+			Expect(cma.Spec.InstallStrategy.Type).To(Equal(addonv1beta1.AddonInstallStrategyManual))
 			Expect(cma.Spec.InstallStrategy.Placements).To(BeNil())
 		})
 
@@ -165,7 +164,7 @@ data:
 
 			cma, err := newClusterManagementAddon(o)
 			Expect(err).ToNot(HaveOccurred())
-			Expect(cma.Spec.InstallStrategy.Type).To(Equal(addonapiv1alpha1.AddonInstallStrategyPlacements))
+			Expect(cma.Spec.InstallStrategy.Type).To(Equal(addonv1beta1.AddonInstallStrategyPlacements))
 			Expect(cma.Spec.InstallStrategy.Placements).To(HaveLen(1))
 			Expect(cma.Spec.InstallStrategy.Placements[0].Namespace).To(Equal(placementNamespace))
 			Expect(cma.Spec.InstallStrategy.Placements[0].Name).To(Equal(placementName))

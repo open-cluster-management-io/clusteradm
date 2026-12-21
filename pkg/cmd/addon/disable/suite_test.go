@@ -16,7 +16,7 @@ import (
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 
-	addonv1alpha1client "open-cluster-management.io/api/client/addon/clientset/versioned"
+	addonv1beta1client "open-cluster-management.io/api/client/addon/clientset/versioned"
 	clusterv1client "open-cluster-management.io/api/client/cluster/clientset/versioned"
 )
 
@@ -27,7 +27,7 @@ var (
 	apiExtensionsClient apiextensionsclient.Interface
 	dynamicClient       dynamic.Interface
 	clusterClient       clusterv1client.Interface
-	addonClient         addonv1alpha1client.Interface
+	addonClient         addonv1beta1client.Interface
 )
 
 func TestIntegrationEnableAddons(t *testing.T) {
@@ -43,7 +43,7 @@ var _ = BeforeSuite(func() {
 		ErrorIfCRDPathMissing: true,
 		CRDDirectoryPaths: []string{
 			filepath.Join("..", "..", "..", "..", "vendor", "open-cluster-management.io", "api", "cluster", "v1"),
-			filepath.Join("..", "..", "..", "..", "vendor", "open-cluster-management.io", "api", "addon", "v1alpha1"),
+			filepath.Join("..", "..", "..", "..", "vendor", "open-cluster-management.io", "api", "addon", "v1beta1"),
 		},
 	}
 
@@ -59,7 +59,7 @@ var _ = BeforeSuite(func() {
 	Expect(err).NotTo(HaveOccurred())
 	clusterClient, err = clusterv1client.NewForConfig(cfg)
 	Expect(err).NotTo(HaveOccurred())
-	addonClient, err = addonv1alpha1client.NewForConfig(cfg)
+	addonClient, err = addonv1beta1client.NewForConfig(cfg)
 	Expect(err).NotTo(HaveOccurred())
 
 	restConfig = cfg

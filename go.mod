@@ -31,7 +31,7 @@ require (
 	open-cluster-management.io/cluster-proxy v0.13.0
 	open-cluster-management.io/managed-serviceaccount v0.12.0
 	open-cluster-management.io/ocm v1.4.0
-	open-cluster-management.io/sdk-go v1.5.0
+	open-cluster-management.io/sdk-go v1.5.1
 	sigs.k8s.io/apiserver-network-proxy v0.37.3
 	sigs.k8s.io/apiserver-network-proxy/konnectivity-client v0.37.3
 	sigs.k8s.io/controller-runtime v0.25.3

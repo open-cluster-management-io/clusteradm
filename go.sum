@@ -476,8 +476,8 @@ open-cluster-management.io/managed-serviceaccount v0.12.0 h1:C+L3BYK5NnNXbc9KMm/
 open-cluster-management.io/managed-serviceaccount v0.12.0/go.mod h1:dYkO9yPsmEy0ci93OHP+9GHmxBgTaE2vccVgA0b57dk=
 open-cluster-management.io/ocm v1.4.0 h1:tXlfbPhFB02S36/DCN3Ou2tCkzYYa+DuqRDdHdu+Fcg=
 open-cluster-management.io/ocm v1.4.0/go.mod h1:Zqn46D0AwHNuPeDh//GMkVrQXYjxATwkAPsxP/OuUPU=
-open-cluster-management.io/sdk-go v1.5.0 h1:+g14VL/quwNhxWRzmAXSK0JH3Q4s2mEff3b9mnKhScM=
-open-cluster-management.io/sdk-go v1.5.0/go.mod h1:QmXMsVKuv1SabVoZenQrA3iubXKRJGiqLltewyc+CW4=
+open-cluster-management.io/sdk-go v1.5.1 h1:ddGtbfRA6GjhPg0J5IEot2t/7SPfZuk358/1hpZv7rE=
+open-cluster-management.io/sdk-go v1.5.1/go.mod h1:QmXMsVKuv1SabVoZenQrA3iubXKRJGiqLltewyc+CW4=
 oras.land/oras-go/v2 v2.6.2 h1:N04RXngAp1LJKTG6ifz3xHPipasEkWr+hFmInja5YKo=
 oras.land/oras-go/v2 v2.6.2/go.mod h1:PlTtg4JTDJkDe8yVHpM2wz7/YDc00GVas+i4jAW2TZ4=
 sigs.k8s.io/apiserver-network-proxy v0.37.3 h1:lpQTZo73FsA0fZU+GTGK8n/rsZp8DirdW35jOnV26bk=
